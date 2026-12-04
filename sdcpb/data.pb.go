@@ -92,6 +92,119 @@ func (Format) EnumDescriptor() ([]byte, []int) {
 	return file_data_proto_rawDescGZIP(), []int{0}
 }
 
+// Outcome of a transaction as a whole.
+type TransactionStatus int32
+
+const (
+	TransactionStatus_TRANSACTION_STATUS_UNSPECIFIED TransactionStatus = 0
+	// committed and awaiting confirm; on a dry run: would commit
+	TransactionStatus_TRANSACTION_STATUS_SUCCESS TransactionStatus = 1
+	// not committed; reasons in the status and errors of the intents
+	TransactionStatus_TRANSACTION_STATUS_FAILED TransactionStatus = 2
+)
+
+// Enum value maps for TransactionStatus.
+var (
+	TransactionStatus_name = map[int32]string{
+		0: "TRANSACTION_STATUS_UNSPECIFIED",
+		1: "TRANSACTION_STATUS_SUCCESS",
+		2: "TRANSACTION_STATUS_FAILED",
+	}
+	TransactionStatus_value = map[string]int32{
+		"TRANSACTION_STATUS_UNSPECIFIED": 0,
+		"TRANSACTION_STATUS_SUCCESS":     1,
+		"TRANSACTION_STATUS_FAILED":      2,
+	}
+)
+
+func (x TransactionStatus) Enum() *TransactionStatus {
+	p := new(TransactionStatus)
+	*p = x
+	return p
+}
+
+func (x TransactionStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TransactionStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_data_proto_enumTypes[1].Descriptor()
+}
+
+func (TransactionStatus) Type() protoreflect.EnumType {
+	return &file_data_proto_enumTypes[1]
+}
+
+func (x TransactionStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TransactionStatus.Descriptor instead.
+func (TransactionStatus) EnumDescriptor() ([]byte, []int) {
+	return file_data_proto_rawDescGZIP(), []int{1}
+}
+
+// Outcome of a single intent of a transaction. Retryability follows from the
+// status: FAILED needs a change of the intent, ABORTED may succeed on retry.
+type TransactionIntentStatus int32
+
+const (
+	TransactionIntentStatus_TRANSACTION_INTENT_STATUS_UNSPECIFIED TransactionIntentStatus = 0
+	// committed; on a dry run: would commit
+	TransactionIntentStatus_TRANSACTION_INTENT_STATUS_SUCCESS TransactionIntentStatus = 1
+	// the intent itself is wrong, e.g. validation errors, invalid content, a
+	// priority above the user-settable maximum or a device rejection; reasons
+	// in errors; a retry of the same content fails again
+	TransactionIntentStatus_TRANSACTION_INTENT_STATUS_FAILED TransactionIntentStatus = 2
+	// not committed, e.g. another intent of the transaction failed or the
+	// intended store could not be written after the device accepted the
+	// change; reason in errors; a retry may succeed
+	TransactionIntentStatus_TRANSACTION_INTENT_STATUS_ABORTED TransactionIntentStatus = 3
+)
+
+// Enum value maps for TransactionIntentStatus.
+var (
+	TransactionIntentStatus_name = map[int32]string{
+		0: "TRANSACTION_INTENT_STATUS_UNSPECIFIED",
+		1: "TRANSACTION_INTENT_STATUS_SUCCESS",
+		2: "TRANSACTION_INTENT_STATUS_FAILED",
+		3: "TRANSACTION_INTENT_STATUS_ABORTED",
+	}
+	TransactionIntentStatus_value = map[string]int32{
+		"TRANSACTION_INTENT_STATUS_UNSPECIFIED": 0,
+		"TRANSACTION_INTENT_STATUS_SUCCESS":     1,
+		"TRANSACTION_INTENT_STATUS_FAILED":      2,
+		"TRANSACTION_INTENT_STATUS_ABORTED":     3,
+	}
+)
+
+func (x TransactionIntentStatus) Enum() *TransactionIntentStatus {
+	p := new(TransactionIntentStatus)
+	*p = x
+	return p
+}
+
+func (x TransactionIntentStatus) String() string {
+	return protoimpl.X.EnumStringOf(x.Descriptor(), protoreflect.EnumNumber(x))
+}
+
+func (TransactionIntentStatus) Descriptor() protoreflect.EnumDescriptor {
+	return file_data_proto_enumTypes[2].Descriptor()
+}
+
+func (TransactionIntentStatus) Type() protoreflect.EnumType {
+	return &file_data_proto_enumTypes[2]
+}
+
+func (x TransactionIntentStatus) Number() protoreflect.EnumNumber {
+	return protoreflect.EnumNumber(x)
+}
+
+// Deprecated: Use TransactionIntentStatus.Descriptor instead.
+func (TransactionIntentStatus) EnumDescriptor() ([]byte, []int) {
+	return file_data_proto_rawDescGZIP(), []int{2}
+}
+
 type DeviationEvent int32
 
 const (
@@ -131,11 +244,11 @@ func (x DeviationEvent) String() string {
 }
 
 func (DeviationEvent) Descriptor() protoreflect.EnumDescriptor {
-	return file_data_proto_enumTypes[1].Descriptor()
+	return file_data_proto_enumTypes[3].Descriptor()
 }
 
 func (DeviationEvent) Type() protoreflect.EnumType {
-	return &file_data_proto_enumTypes[1]
+	return &file_data_proto_enumTypes[3]
 }
 
 func (x DeviationEvent) Number() protoreflect.EnumNumber {
@@ -144,7 +257,7 @@ func (x DeviationEvent) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DeviationEvent.Descriptor instead.
 func (DeviationEvent) EnumDescriptor() ([]byte, []int) {
-	return file_data_proto_rawDescGZIP(), []int{1}
+	return file_data_proto_rawDescGZIP(), []int{3}
 }
 
 type DeviationReason int32
@@ -186,11 +299,11 @@ func (x DeviationReason) String() string {
 }
 
 func (DeviationReason) Descriptor() protoreflect.EnumDescriptor {
-	return file_data_proto_enumTypes[2].Descriptor()
+	return file_data_proto_enumTypes[4].Descriptor()
 }
 
 func (DeviationReason) Type() protoreflect.EnumType {
-	return &file_data_proto_enumTypes[2]
+	return &file_data_proto_enumTypes[4]
 }
 
 func (x DeviationReason) Number() protoreflect.EnumNumber {
@@ -199,7 +312,7 @@ func (x DeviationReason) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use DeviationReason.Descriptor instead.
 func (DeviationReason) EnumDescriptor() ([]byte, []int) {
-	return file_data_proto_rawDescGZIP(), []int{2}
+	return file_data_proto_rawDescGZIP(), []int{4}
 }
 
 // GetDataRequest encoding
@@ -239,11 +352,11 @@ func (x Encoding) String() string {
 }
 
 func (Encoding) Descriptor() protoreflect.EnumDescriptor {
-	return file_data_proto_enumTypes[3].Descriptor()
+	return file_data_proto_enumTypes[5].Descriptor()
 }
 
 func (Encoding) Type() protoreflect.EnumType {
-	return &file_data_proto_enumTypes[3]
+	return &file_data_proto_enumTypes[5]
 }
 
 func (x Encoding) Number() protoreflect.EnumNumber {
@@ -252,7 +365,7 @@ func (x Encoding) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use Encoding.Descriptor instead.
 func (Encoding) EnumDescriptor() ([]byte, []int) {
-	return file_data_proto_rawDescGZIP(), []int{3}
+	return file_data_proto_rawDescGZIP(), []int{5}
 }
 
 type TargetStatus int32
@@ -288,11 +401,11 @@ func (x TargetStatus) String() string {
 }
 
 func (TargetStatus) Descriptor() protoreflect.EnumDescriptor {
-	return file_data_proto_enumTypes[4].Descriptor()
+	return file_data_proto_enumTypes[6].Descriptor()
 }
 
 func (TargetStatus) Type() protoreflect.EnumType {
-	return &file_data_proto_enumTypes[4]
+	return &file_data_proto_enumTypes[6]
 }
 
 func (x TargetStatus) Number() protoreflect.EnumNumber {
@@ -301,7 +414,7 @@ func (x TargetStatus) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use TargetStatus.Descriptor instead.
 func (TargetStatus) EnumDescriptor() ([]byte, []int) {
-	return file_data_proto_rawDescGZIP(), []int{4}
+	return file_data_proto_rawDescGZIP(), []int{6}
 }
 
 type CommitCandidate int32
@@ -334,11 +447,11 @@ func (x CommitCandidate) String() string {
 }
 
 func (CommitCandidate) Descriptor() protoreflect.EnumDescriptor {
-	return file_data_proto_enumTypes[5].Descriptor()
+	return file_data_proto_enumTypes[7].Descriptor()
 }
 
 func (CommitCandidate) Type() protoreflect.EnumType {
-	return &file_data_proto_enumTypes[5]
+	return &file_data_proto_enumTypes[7]
 }
 
 func (x CommitCandidate) Number() protoreflect.EnumNumber {
@@ -347,7 +460,7 @@ func (x CommitCandidate) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use CommitCandidate.Descriptor instead.
 func (CommitCandidate) EnumDescriptor() ([]byte, []int) {
-	return file_data_proto_rawDescGZIP(), []int{5}
+	return file_data_proto_rawDescGZIP(), []int{7}
 }
 
 type SyncMode int32
@@ -386,11 +499,11 @@ func (x SyncMode) String() string {
 }
 
 func (SyncMode) Descriptor() protoreflect.EnumDescriptor {
-	return file_data_proto_enumTypes[6].Descriptor()
+	return file_data_proto_enumTypes[8].Descriptor()
 }
 
 func (SyncMode) Type() protoreflect.EnumType {
-	return &file_data_proto_enumTypes[6]
+	return &file_data_proto_enumTypes[8]
 }
 
 func (x SyncMode) Number() protoreflect.EnumNumber {
@@ -399,7 +512,7 @@ func (x SyncMode) Number() protoreflect.EnumNumber {
 
 // Deprecated: Use SyncMode.Descriptor instead.
 func (SyncMode) EnumDescriptor() ([]byte, []int) {
-	return file_data_proto_rawDescGZIP(), []int{6}
+	return file_data_proto_rawDescGZIP(), []int{8}
 }
 
 // The operation that was associated with the schema.Path specified.
@@ -439,11 +552,11 @@ func (x UpdateResult_Operation) String() string {
 }
 
 func (UpdateResult_Operation) Descriptor() protoreflect.EnumDescriptor {
-	return file_data_proto_enumTypes[7].Descriptor()
+	return file_data_proto_enumTypes[9].Descriptor()
 }
 
 func (UpdateResult_Operation) Type() protoreflect.EnumType {
-	return &file_data_proto_enumTypes[7]
+	return &file_data_proto_enumTypes[9]
 }
 
 func (x UpdateResult_Operation) Number() protoreflect.EnumNumber {
@@ -1426,8 +1539,9 @@ type TransactionIntent struct {
 	Update []*Update `protobuf:"bytes,3,rep,name=update,proto3" json:"update,omitempty"`
 	// delete indicator
 	Delete bool `protobuf:"varint,4,opt,name=delete,proto3" json:"delete,omitempty"`
-	// delete only from intended store
-	// basically keeping the config on the device but unmanaged
+	// with delete: the intent leaves the intended store and its values stay on
+	// the target as unmanaged config, unless another intent claims the same
+	// path, in which case that intent's value takes over the target
 	Orphan bool `protobuf:"varint,5,opt,name=orphan,proto3" json:"orphan,omitempty"`
 	// non_revertive is set to true if changes in running config should not
 	// automatically be reverted.
@@ -1549,11 +1663,14 @@ func (x *TransactionIntent) GetRevertPaths() []*Path {
 }
 
 type TransactionSetResponse struct {
-	state         protoimpl.MessageState                   `protogen:"open.v1"`
-	Update        []*Update                                `protobuf:"bytes,1,rep,name=update,proto3" json:"update,omitempty"`
-	Delete        []*Path                                  `protobuf:"bytes,2,rep,name=delete,proto3" json:"delete,omitempty"`
-	Intents       map[string]*TransactionSetResponseIntent `protobuf:"bytes,3,rep,name=intents,proto3" json:"intents,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	Warnings      []string                                 `protobuf:"bytes,4,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	state  protoimpl.MessageState `protogen:"open.v1"`
+	Update []*Update              `protobuf:"bytes,1,rep,name=update,proto3" json:"update,omitempty"`
+	Delete []*Path                `protobuf:"bytes,2,rep,name=delete,proto3" json:"delete,omitempty"`
+	// outcome per intent of the request, keyed by the intent name of the request
+	Intents  map[string]*TransactionSetResponseIntent `protobuf:"bytes,3,rep,name=intents,proto3" json:"intents,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	Warnings []string                                 `protobuf:"bytes,4,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	// outcome of the transaction as a whole
+	Status        TransactionStatus `protobuf:"varint,5,opt,name=status,proto3,enum=data.TransactionStatus" json:"status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1616,10 +1733,19 @@ func (x *TransactionSetResponse) GetWarnings() []string {
 	return nil
 }
 
+func (x *TransactionSetResponse) GetStatus() TransactionStatus {
+	if x != nil {
+		return x.Status
+	}
+	return TransactionStatus_TRANSACTION_STATUS_UNSPECIFIED
+}
+
 type TransactionSetResponseIntent struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	Warnings      []string               `protobuf:"bytes,1,rep,name=warnings,proto3" json:"warnings,omitempty"`
-	Errors        []string               `protobuf:"bytes,2,rep,name=errors,proto3" json:"errors,omitempty"`
+	state    protoimpl.MessageState `protogen:"open.v1"`
+	Warnings []string               `protobuf:"bytes,1,rep,name=warnings,proto3" json:"warnings,omitempty"`
+	// reasons for a FAILED or ABORTED status
+	Errors        []string                `protobuf:"bytes,2,rep,name=errors,proto3" json:"errors,omitempty"`
+	Status        TransactionIntentStatus `protobuf:"varint,3,opt,name=status,proto3,enum=data.TransactionIntentStatus" json:"status,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -1666,6 +1792,13 @@ func (x *TransactionSetResponseIntent) GetErrors() []string {
 		return x.Errors
 	}
 	return nil
+}
+
+func (x *TransactionSetResponseIntent) GetStatus() TransactionIntentStatus {
+	if x != nil {
+		return x.Status
+	}
+	return TransactionIntentStatus_TRANSACTION_INTENT_STATUS_UNSPECIFIED
 }
 
 type TransactionCancelRequest struct {
@@ -3977,18 +4110,20 @@ const file_data_proto_rawDesc = "" +
 	"\x16delete_ignore_no_exist\x18\a \x01(\bR\x13deleteIgnoreNoExist\x12&\n" +
 	"\adeletes\x18\b \x03(\v2\f.schema.PathR\adeletes\x12/\n" +
 	"\frevert_paths\x18\n" +
-	" \x03(\v2\f.schema.PathR\vrevertPaths\"\xa5\x02\n" +
+	" \x03(\v2\f.schema.PathR\vrevertPaths\"\xd6\x02\n" +
 	"\x16TransactionSetResponse\x12$\n" +
 	"\x06update\x18\x01 \x03(\v2\f.data.UpdateR\x06update\x12$\n" +
 	"\x06delete\x18\x02 \x03(\v2\f.schema.PathR\x06delete\x12C\n" +
 	"\aintents\x18\x03 \x03(\v2).data.TransactionSetResponse.IntentsEntryR\aintents\x12\x1a\n" +
-	"\bwarnings\x18\x04 \x03(\tR\bwarnings\x1a^\n" +
+	"\bwarnings\x18\x04 \x03(\tR\bwarnings\x12/\n" +
+	"\x06status\x18\x05 \x01(\x0e2\x17.data.TransactionStatusR\x06status\x1a^\n" +
 	"\fIntentsEntry\x12\x10\n" +
 	"\x03key\x18\x01 \x01(\tR\x03key\x128\n" +
-	"\x05value\x18\x02 \x01(\v2\".data.TransactionSetResponseIntentR\x05value:\x028\x01\"R\n" +
+	"\x05value\x18\x02 \x01(\v2\".data.TransactionSetResponseIntentR\x05value:\x028\x01\"\x89\x01\n" +
 	"\x1cTransactionSetResponseIntent\x12\x1a\n" +
 	"\bwarnings\x18\x01 \x03(\tR\bwarnings\x12\x16\n" +
-	"\x06errors\x18\x02 \x03(\tR\x06errors\"h\n" +
+	"\x06errors\x18\x02 \x03(\tR\x06errors\x125\n" +
+	"\x06status\x18\x03 \x01(\x0e2\x1d.data.TransactionIntentStatusR\x06status\"h\n" +
 	"\x18TransactionCancelRequest\x12%\n" +
 	"\x0edatastore_name\x18\x01 \x01(\tR\rdatastoreName\x12%\n" +
 	"\x0etransaction_id\x18\x02 \x01(\tR\rtransactionId\"\x1b\n" +
@@ -4156,7 +4291,16 @@ const file_data_proto_rawDesc = "" +
 	"\x17Intent_Format_JSON_IETF\x10\x01\x12\x15\n" +
 	"\x11Intent_Format_XML\x10\x02\x12\x17\n" +
 	"\x13Intent_Format_PROTO\x10\x03\x12\x17\n" +
-	"\x13Intent_Format_XPATH\x10\x04*K\n" +
+	"\x13Intent_Format_XPATH\x10\x04*v\n" +
+	"\x11TransactionStatus\x12\"\n" +
+	"\x1eTRANSACTION_STATUS_UNSPECIFIED\x10\x00\x12\x1e\n" +
+	"\x1aTRANSACTION_STATUS_SUCCESS\x10\x01\x12\x1d\n" +
+	"\x19TRANSACTION_STATUS_FAILED\x10\x02*\xb8\x01\n" +
+	"\x17TransactionIntentStatus\x12)\n" +
+	"%TRANSACTION_INTENT_STATUS_UNSPECIFIED\x10\x00\x12%\n" +
+	"!TRANSACTION_INTENT_STATUS_SUCCESS\x10\x01\x12$\n" +
+	" TRANSACTION_INTENT_STATUS_FAILED\x10\x02\x12%\n" +
+	"!TRANSACTION_INTENT_STATUS_ABORTED\x10\x03*K\n" +
 	"\x0eDeviationEvent\x12\x0e\n" +
 	"\n" +
 	"DE_UNKNOWN\x10\x00\x12\t\n" +
@@ -4218,172 +4362,176 @@ func file_data_proto_rawDescGZIP() []byte {
 	return file_data_proto_rawDescData
 }
 
-var file_data_proto_enumTypes = make([]protoimpl.EnumInfo, 8)
+var file_data_proto_enumTypes = make([]protoimpl.EnumInfo, 10)
 var file_data_proto_msgTypes = make([]protoimpl.MessageInfo, 51)
 var file_data_proto_goTypes = []any{
 	(Format)(0),                          // 0: data.Format
-	(DeviationEvent)(0),                  // 1: data.DeviationEvent
-	(DeviationReason)(0),                 // 2: data.DeviationReason
-	(Encoding)(0),                        // 3: data.Encoding
-	(TargetStatus)(0),                    // 4: data.TargetStatus
-	(CommitCandidate)(0),                 // 5: data.CommitCandidate
-	(SyncMode)(0),                        // 6: data.SyncMode
-	(UpdateResult_Operation)(0),          // 7: data.UpdateResult.Operation
-	(*GetDataRequest)(nil),               // 8: data.GetDataRequest
-	(*GetDataResponse)(nil),              // 9: data.GetDataResponse
-	(*SetDataRequest)(nil),               // 10: data.SetDataRequest
-	(*SetDataResponse)(nil),              // 11: data.SetDataResponse
-	(*ListDataStoreRequest)(nil),         // 12: data.ListDataStoreRequest
-	(*ListDataStoreResponse)(nil),        // 13: data.ListDataStoreResponse
-	(*GetDataStoreRequest)(nil),          // 14: data.GetDataStoreRequest
-	(*GetDataStoreResponse)(nil),         // 15: data.GetDataStoreResponse
-	(*CreateDataStoreRequest)(nil),       // 16: data.CreateDataStoreRequest
-	(*CreateDataStoreResponse)(nil),      // 17: data.CreateDataStoreResponse
-	(*DeleteDataStoreRequest)(nil),       // 18: data.DeleteDataStoreRequest
-	(*DeleteDataStoreResponse)(nil),      // 19: data.DeleteDataStoreResponse
-	(*GetIntentRequest)(nil),             // 20: data.GetIntentRequest
-	(*GetIntentResponse)(nil),            // 21: data.GetIntentResponse
-	(*TransactionSetRequest)(nil),        // 22: data.TransactionSetRequest
-	(*TransactionIntent)(nil),            // 23: data.TransactionIntent
-	(*TransactionSetResponse)(nil),       // 24: data.TransactionSetResponse
-	(*TransactionSetResponseIntent)(nil), // 25: data.TransactionSetResponseIntent
-	(*TransactionCancelRequest)(nil),     // 26: data.TransactionCancelRequest
-	(*TransactionCancelResponse)(nil),    // 27: data.TransactionCancelResponse
-	(*TransactionConfirmRequest)(nil),    // 28: data.TransactionConfirmRequest
-	(*TransactionConfirmResponse)(nil),   // 29: data.TransactionConfirmResponse
-	(*ListIntentRequest)(nil),            // 30: data.ListIntentRequest
-	(*ListIntentResponse)(nil),           // 31: data.ListIntentResponse
-	(*WatchDeviationRequest)(nil),        // 32: data.WatchDeviationRequest
-	(*WatchDeviationResponse)(nil),       // 33: data.WatchDeviationResponse
-	(*Update)(nil),                       // 34: data.Update
-	(*DiffUpdate)(nil),                   // 35: data.DiffUpdate
-	(*TypedValue)(nil),                   // 36: data.TypedValue
-	(*IdentityRef)(nil),                  // 37: data.IdentityRef
-	(*UpdateResult)(nil),                 // 38: data.UpdateResult
-	(*Notification)(nil),                 // 39: data.Notification
-	(*DataStore)(nil),                    // 40: data.DataStore
-	(*Decimal64)(nil),                    // 41: data.Decimal64
-	(*ScalarArray)(nil),                  // 42: data.ScalarArray
-	(*NetconfOptions)(nil),               // 43: data.NetconfOptions
-	(*GnmiOptions)(nil),                  // 44: data.GnmiOptions
-	(*Target)(nil),                       // 45: data.Target
-	(*TLS)(nil),                          // 46: data.TLS
-	(*Credentials)(nil),                  // 47: data.Credentials
-	(*Sync)(nil),                         // 48: data.Sync
-	(*SyncConfig)(nil),                   // 49: data.SyncConfig
-	(*Subscription)(nil),                 // 50: data.Subscription
-	(*Watch)(nil),                        // 51: data.Watch
-	(*Intent)(nil),                       // 52: data.Intent
-	(*BlameConfigRequest)(nil),           // 53: data.BlameConfigRequest
-	(*BlameConfigResponse)(nil),          // 54: data.BlameConfigResponse
-	(*BlameTreeElement)(nil),             // 55: data.BlameTreeElement
-	(*PathValue)(nil),                    // 56: data.PathValue
-	(*PathValues)(nil),                   // 57: data.PathValues
-	nil,                                  // 58: data.TransactionSetResponse.IntentsEntry
-	(*Path)(nil),                         // 59: schema.Path
-	(DataType)(0),                        // 60: schema.DataType
-	(*Schema)(nil),                       // 61: schema.Schema
-	(*anypb.Any)(nil),                    // 62: google.protobuf.Any
-	(*emptypb.Empty)(nil),                // 63: google.protobuf.Empty
+	(TransactionStatus)(0),               // 1: data.TransactionStatus
+	(TransactionIntentStatus)(0),         // 2: data.TransactionIntentStatus
+	(DeviationEvent)(0),                  // 3: data.DeviationEvent
+	(DeviationReason)(0),                 // 4: data.DeviationReason
+	(Encoding)(0),                        // 5: data.Encoding
+	(TargetStatus)(0),                    // 6: data.TargetStatus
+	(CommitCandidate)(0),                 // 7: data.CommitCandidate
+	(SyncMode)(0),                        // 8: data.SyncMode
+	(UpdateResult_Operation)(0),          // 9: data.UpdateResult.Operation
+	(*GetDataRequest)(nil),               // 10: data.GetDataRequest
+	(*GetDataResponse)(nil),              // 11: data.GetDataResponse
+	(*SetDataRequest)(nil),               // 12: data.SetDataRequest
+	(*SetDataResponse)(nil),              // 13: data.SetDataResponse
+	(*ListDataStoreRequest)(nil),         // 14: data.ListDataStoreRequest
+	(*ListDataStoreResponse)(nil),        // 15: data.ListDataStoreResponse
+	(*GetDataStoreRequest)(nil),          // 16: data.GetDataStoreRequest
+	(*GetDataStoreResponse)(nil),         // 17: data.GetDataStoreResponse
+	(*CreateDataStoreRequest)(nil),       // 18: data.CreateDataStoreRequest
+	(*CreateDataStoreResponse)(nil),      // 19: data.CreateDataStoreResponse
+	(*DeleteDataStoreRequest)(nil),       // 20: data.DeleteDataStoreRequest
+	(*DeleteDataStoreResponse)(nil),      // 21: data.DeleteDataStoreResponse
+	(*GetIntentRequest)(nil),             // 22: data.GetIntentRequest
+	(*GetIntentResponse)(nil),            // 23: data.GetIntentResponse
+	(*TransactionSetRequest)(nil),        // 24: data.TransactionSetRequest
+	(*TransactionIntent)(nil),            // 25: data.TransactionIntent
+	(*TransactionSetResponse)(nil),       // 26: data.TransactionSetResponse
+	(*TransactionSetResponseIntent)(nil), // 27: data.TransactionSetResponseIntent
+	(*TransactionCancelRequest)(nil),     // 28: data.TransactionCancelRequest
+	(*TransactionCancelResponse)(nil),    // 29: data.TransactionCancelResponse
+	(*TransactionConfirmRequest)(nil),    // 30: data.TransactionConfirmRequest
+	(*TransactionConfirmResponse)(nil),   // 31: data.TransactionConfirmResponse
+	(*ListIntentRequest)(nil),            // 32: data.ListIntentRequest
+	(*ListIntentResponse)(nil),           // 33: data.ListIntentResponse
+	(*WatchDeviationRequest)(nil),        // 34: data.WatchDeviationRequest
+	(*WatchDeviationResponse)(nil),       // 35: data.WatchDeviationResponse
+	(*Update)(nil),                       // 36: data.Update
+	(*DiffUpdate)(nil),                   // 37: data.DiffUpdate
+	(*TypedValue)(nil),                   // 38: data.TypedValue
+	(*IdentityRef)(nil),                  // 39: data.IdentityRef
+	(*UpdateResult)(nil),                 // 40: data.UpdateResult
+	(*Notification)(nil),                 // 41: data.Notification
+	(*DataStore)(nil),                    // 42: data.DataStore
+	(*Decimal64)(nil),                    // 43: data.Decimal64
+	(*ScalarArray)(nil),                  // 44: data.ScalarArray
+	(*NetconfOptions)(nil),               // 45: data.NetconfOptions
+	(*GnmiOptions)(nil),                  // 46: data.GnmiOptions
+	(*Target)(nil),                       // 47: data.Target
+	(*TLS)(nil),                          // 48: data.TLS
+	(*Credentials)(nil),                  // 49: data.Credentials
+	(*Sync)(nil),                         // 50: data.Sync
+	(*SyncConfig)(nil),                   // 51: data.SyncConfig
+	(*Subscription)(nil),                 // 52: data.Subscription
+	(*Watch)(nil),                        // 53: data.Watch
+	(*Intent)(nil),                       // 54: data.Intent
+	(*BlameConfigRequest)(nil),           // 55: data.BlameConfigRequest
+	(*BlameConfigResponse)(nil),          // 56: data.BlameConfigResponse
+	(*BlameTreeElement)(nil),             // 57: data.BlameTreeElement
+	(*PathValue)(nil),                    // 58: data.PathValue
+	(*PathValues)(nil),                   // 59: data.PathValues
+	nil,                                  // 60: data.TransactionSetResponse.IntentsEntry
+	(*Path)(nil),                         // 61: schema.Path
+	(DataType)(0),                        // 62: schema.DataType
+	(*Schema)(nil),                       // 63: schema.Schema
+	(*anypb.Any)(nil),                    // 64: google.protobuf.Any
+	(*emptypb.Empty)(nil),                // 65: google.protobuf.Empty
 }
 var file_data_proto_depIdxs = []int32{
-	40, // 0: data.GetDataRequest.datastore:type_name -> data.DataStore
-	59, // 1: data.GetDataRequest.path:type_name -> schema.Path
-	60, // 2: data.GetDataRequest.data_type:type_name -> schema.DataType
-	3,  // 3: data.GetDataRequest.encoding:type_name -> data.Encoding
-	39, // 4: data.GetDataResponse.notification:type_name -> data.Notification
-	40, // 5: data.SetDataRequest.datastore:type_name -> data.DataStore
-	34, // 6: data.SetDataRequest.update:type_name -> data.Update
-	34, // 7: data.SetDataRequest.replace:type_name -> data.Update
-	59, // 8: data.SetDataRequest.delete:type_name -> schema.Path
-	38, // 9: data.SetDataResponse.response:type_name -> data.UpdateResult
-	15, // 10: data.ListDataStoreResponse.datastores:type_name -> data.GetDataStoreResponse
-	61, // 11: data.GetDataStoreResponse.schema:type_name -> schema.Schema
-	45, // 12: data.GetDataStoreResponse.target:type_name -> data.Target
-	61, // 13: data.CreateDataStoreRequest.schema:type_name -> schema.Schema
-	45, // 14: data.CreateDataStoreRequest.target:type_name -> data.Target
-	48, // 15: data.CreateDataStoreRequest.sync:type_name -> data.Sync
+	42, // 0: data.GetDataRequest.datastore:type_name -> data.DataStore
+	61, // 1: data.GetDataRequest.path:type_name -> schema.Path
+	62, // 2: data.GetDataRequest.data_type:type_name -> schema.DataType
+	5,  // 3: data.GetDataRequest.encoding:type_name -> data.Encoding
+	41, // 4: data.GetDataResponse.notification:type_name -> data.Notification
+	42, // 5: data.SetDataRequest.datastore:type_name -> data.DataStore
+	36, // 6: data.SetDataRequest.update:type_name -> data.Update
+	36, // 7: data.SetDataRequest.replace:type_name -> data.Update
+	61, // 8: data.SetDataRequest.delete:type_name -> schema.Path
+	40, // 9: data.SetDataResponse.response:type_name -> data.UpdateResult
+	17, // 10: data.ListDataStoreResponse.datastores:type_name -> data.GetDataStoreResponse
+	63, // 11: data.GetDataStoreResponse.schema:type_name -> schema.Schema
+	47, // 12: data.GetDataStoreResponse.target:type_name -> data.Target
+	63, // 13: data.CreateDataStoreRequest.schema:type_name -> schema.Schema
+	47, // 14: data.CreateDataStoreRequest.target:type_name -> data.Target
+	50, // 15: data.CreateDataStoreRequest.sync:type_name -> data.Sync
 	0,  // 16: data.GetIntentRequest.format:type_name -> data.Format
 	0,  // 17: data.GetIntentResponse.format:type_name -> data.Format
-	52, // 18: data.GetIntentResponse.proto:type_name -> data.Intent
-	59, // 19: data.GetIntentResponse.deletes:type_name -> schema.Path
-	23, // 20: data.TransactionSetRequest.intents:type_name -> data.TransactionIntent
-	23, // 21: data.TransactionSetRequest.replace_intent:type_name -> data.TransactionIntent
-	34, // 22: data.TransactionIntent.update:type_name -> data.Update
-	59, // 23: data.TransactionIntent.deletes:type_name -> schema.Path
-	59, // 24: data.TransactionIntent.revert_paths:type_name -> schema.Path
-	34, // 25: data.TransactionSetResponse.update:type_name -> data.Update
-	59, // 26: data.TransactionSetResponse.delete:type_name -> schema.Path
-	58, // 27: data.TransactionSetResponse.intents:type_name -> data.TransactionSetResponse.IntentsEntry
-	1,  // 28: data.WatchDeviationResponse.event:type_name -> data.DeviationEvent
-	2,  // 29: data.WatchDeviationResponse.reason:type_name -> data.DeviationReason
-	59, // 30: data.WatchDeviationResponse.path:type_name -> schema.Path
-	36, // 31: data.WatchDeviationResponse.expected_value:type_name -> data.TypedValue
-	36, // 32: data.WatchDeviationResponse.current_value:type_name -> data.TypedValue
-	59, // 33: data.Update.path:type_name -> schema.Path
-	36, // 34: data.Update.value:type_name -> data.TypedValue
-	59, // 35: data.DiffUpdate.path:type_name -> schema.Path
-	36, // 36: data.DiffUpdate.main_value:type_name -> data.TypedValue
-	36, // 37: data.DiffUpdate.candidate_value:type_name -> data.TypedValue
-	41, // 38: data.TypedValue.decimal_val:type_name -> data.Decimal64
-	42, // 39: data.TypedValue.leaflist_val:type_name -> data.ScalarArray
-	62, // 40: data.TypedValue.any_val:type_name -> google.protobuf.Any
-	63, // 41: data.TypedValue.empty_val:type_name -> google.protobuf.Empty
-	37, // 42: data.TypedValue.identityref_val:type_name -> data.IdentityRef
-	59, // 43: data.UpdateResult.path:type_name -> schema.Path
-	7,  // 44: data.UpdateResult.op:type_name -> data.UpdateResult.Operation
-	34, // 45: data.Notification.update:type_name -> data.Update
-	59, // 46: data.Notification.delete:type_name -> schema.Path
-	36, // 47: data.ScalarArray.element:type_name -> data.TypedValue
-	5,  // 48: data.NetconfOptions.commit_candidate:type_name -> data.CommitCandidate
-	46, // 49: data.Target.tls:type_name -> data.TLS
-	47, // 50: data.Target.credentials:type_name -> data.Credentials
-	44, // 51: data.Target.gnmi_opts:type_name -> data.GnmiOptions
-	43, // 52: data.Target.netconf_opts:type_name -> data.NetconfOptions
-	4,  // 53: data.Target.status:type_name -> data.TargetStatus
-	49, // 54: data.Sync.config:type_name -> data.SyncConfig
-	45, // 55: data.SyncConfig.target:type_name -> data.Target
-	6,  // 56: data.SyncConfig.mode:type_name -> data.SyncMode
-	59, // 57: data.Subscription.path:type_name -> schema.Path
-	60, // 58: data.Subscription.data_type:type_name -> schema.DataType
-	59, // 59: data.Watch.path:type_name -> schema.Path
-	60, // 60: data.Watch.data_type:type_name -> schema.DataType
-	34, // 61: data.Intent.update:type_name -> data.Update
-	55, // 62: data.BlameConfigResponse.config_tree:type_name -> data.BlameTreeElement
-	36, // 63: data.BlameTreeElement.value:type_name -> data.TypedValue
-	36, // 64: data.BlameTreeElement.deviation_value:type_name -> data.TypedValue
-	55, // 65: data.BlameTreeElement.childs:type_name -> data.BlameTreeElement
-	59, // 66: data.PathValue.path:type_name -> schema.Path
-	36, // 67: data.PathValue.value:type_name -> data.TypedValue
-	56, // 68: data.PathValues.path_values:type_name -> data.PathValue
-	25, // 69: data.TransactionSetResponse.IntentsEntry.value:type_name -> data.TransactionSetResponseIntent
-	12, // 70: data.DataServer.ListDataStore:input_type -> data.ListDataStoreRequest
-	14, // 71: data.DataServer.GetDataStore:input_type -> data.GetDataStoreRequest
-	16, // 72: data.DataServer.CreateDataStore:input_type -> data.CreateDataStoreRequest
-	18, // 73: data.DataServer.DeleteDataStore:input_type -> data.DeleteDataStoreRequest
-	22, // 74: data.DataServer.TransactionSet:input_type -> data.TransactionSetRequest
-	28, // 75: data.DataServer.TransactionConfirm:input_type -> data.TransactionConfirmRequest
-	26, // 76: data.DataServer.TransactionCancel:input_type -> data.TransactionCancelRequest
-	30, // 77: data.DataServer.ListIntent:input_type -> data.ListIntentRequest
-	20, // 78: data.DataServer.GetIntent:input_type -> data.GetIntentRequest
-	32, // 79: data.DataServer.WatchDeviations:input_type -> data.WatchDeviationRequest
-	53, // 80: data.DataServer.BlameConfig:input_type -> data.BlameConfigRequest
-	13, // 81: data.DataServer.ListDataStore:output_type -> data.ListDataStoreResponse
-	15, // 82: data.DataServer.GetDataStore:output_type -> data.GetDataStoreResponse
-	17, // 83: data.DataServer.CreateDataStore:output_type -> data.CreateDataStoreResponse
-	19, // 84: data.DataServer.DeleteDataStore:output_type -> data.DeleteDataStoreResponse
-	24, // 85: data.DataServer.TransactionSet:output_type -> data.TransactionSetResponse
-	29, // 86: data.DataServer.TransactionConfirm:output_type -> data.TransactionConfirmResponse
-	27, // 87: data.DataServer.TransactionCancel:output_type -> data.TransactionCancelResponse
-	31, // 88: data.DataServer.ListIntent:output_type -> data.ListIntentResponse
-	21, // 89: data.DataServer.GetIntent:output_type -> data.GetIntentResponse
-	33, // 90: data.DataServer.WatchDeviations:output_type -> data.WatchDeviationResponse
-	54, // 91: data.DataServer.BlameConfig:output_type -> data.BlameConfigResponse
-	81, // [81:92] is the sub-list for method output_type
-	70, // [70:81] is the sub-list for method input_type
-	70, // [70:70] is the sub-list for extension type_name
-	70, // [70:70] is the sub-list for extension extendee
-	0,  // [0:70] is the sub-list for field type_name
+	54, // 18: data.GetIntentResponse.proto:type_name -> data.Intent
+	61, // 19: data.GetIntentResponse.deletes:type_name -> schema.Path
+	25, // 20: data.TransactionSetRequest.intents:type_name -> data.TransactionIntent
+	25, // 21: data.TransactionSetRequest.replace_intent:type_name -> data.TransactionIntent
+	36, // 22: data.TransactionIntent.update:type_name -> data.Update
+	61, // 23: data.TransactionIntent.deletes:type_name -> schema.Path
+	61, // 24: data.TransactionIntent.revert_paths:type_name -> schema.Path
+	36, // 25: data.TransactionSetResponse.update:type_name -> data.Update
+	61, // 26: data.TransactionSetResponse.delete:type_name -> schema.Path
+	60, // 27: data.TransactionSetResponse.intents:type_name -> data.TransactionSetResponse.IntentsEntry
+	1,  // 28: data.TransactionSetResponse.status:type_name -> data.TransactionStatus
+	2,  // 29: data.TransactionSetResponseIntent.status:type_name -> data.TransactionIntentStatus
+	3,  // 30: data.WatchDeviationResponse.event:type_name -> data.DeviationEvent
+	4,  // 31: data.WatchDeviationResponse.reason:type_name -> data.DeviationReason
+	61, // 32: data.WatchDeviationResponse.path:type_name -> schema.Path
+	38, // 33: data.WatchDeviationResponse.expected_value:type_name -> data.TypedValue
+	38, // 34: data.WatchDeviationResponse.current_value:type_name -> data.TypedValue
+	61, // 35: data.Update.path:type_name -> schema.Path
+	38, // 36: data.Update.value:type_name -> data.TypedValue
+	61, // 37: data.DiffUpdate.path:type_name -> schema.Path
+	38, // 38: data.DiffUpdate.main_value:type_name -> data.TypedValue
+	38, // 39: data.DiffUpdate.candidate_value:type_name -> data.TypedValue
+	43, // 40: data.TypedValue.decimal_val:type_name -> data.Decimal64
+	44, // 41: data.TypedValue.leaflist_val:type_name -> data.ScalarArray
+	64, // 42: data.TypedValue.any_val:type_name -> google.protobuf.Any
+	65, // 43: data.TypedValue.empty_val:type_name -> google.protobuf.Empty
+	39, // 44: data.TypedValue.identityref_val:type_name -> data.IdentityRef
+	61, // 45: data.UpdateResult.path:type_name -> schema.Path
+	9,  // 46: data.UpdateResult.op:type_name -> data.UpdateResult.Operation
+	36, // 47: data.Notification.update:type_name -> data.Update
+	61, // 48: data.Notification.delete:type_name -> schema.Path
+	38, // 49: data.ScalarArray.element:type_name -> data.TypedValue
+	7,  // 50: data.NetconfOptions.commit_candidate:type_name -> data.CommitCandidate
+	48, // 51: data.Target.tls:type_name -> data.TLS
+	49, // 52: data.Target.credentials:type_name -> data.Credentials
+	46, // 53: data.Target.gnmi_opts:type_name -> data.GnmiOptions
+	45, // 54: data.Target.netconf_opts:type_name -> data.NetconfOptions
+	6,  // 55: data.Target.status:type_name -> data.TargetStatus
+	51, // 56: data.Sync.config:type_name -> data.SyncConfig
+	47, // 57: data.SyncConfig.target:type_name -> data.Target
+	8,  // 58: data.SyncConfig.mode:type_name -> data.SyncMode
+	61, // 59: data.Subscription.path:type_name -> schema.Path
+	62, // 60: data.Subscription.data_type:type_name -> schema.DataType
+	61, // 61: data.Watch.path:type_name -> schema.Path
+	62, // 62: data.Watch.data_type:type_name -> schema.DataType
+	36, // 63: data.Intent.update:type_name -> data.Update
+	57, // 64: data.BlameConfigResponse.config_tree:type_name -> data.BlameTreeElement
+	38, // 65: data.BlameTreeElement.value:type_name -> data.TypedValue
+	38, // 66: data.BlameTreeElement.deviation_value:type_name -> data.TypedValue
+	57, // 67: data.BlameTreeElement.childs:type_name -> data.BlameTreeElement
+	61, // 68: data.PathValue.path:type_name -> schema.Path
+	38, // 69: data.PathValue.value:type_name -> data.TypedValue
+	58, // 70: data.PathValues.path_values:type_name -> data.PathValue
+	27, // 71: data.TransactionSetResponse.IntentsEntry.value:type_name -> data.TransactionSetResponseIntent
+	14, // 72: data.DataServer.ListDataStore:input_type -> data.ListDataStoreRequest
+	16, // 73: data.DataServer.GetDataStore:input_type -> data.GetDataStoreRequest
+	18, // 74: data.DataServer.CreateDataStore:input_type -> data.CreateDataStoreRequest
+	20, // 75: data.DataServer.DeleteDataStore:input_type -> data.DeleteDataStoreRequest
+	24, // 76: data.DataServer.TransactionSet:input_type -> data.TransactionSetRequest
+	30, // 77: data.DataServer.TransactionConfirm:input_type -> data.TransactionConfirmRequest
+	28, // 78: data.DataServer.TransactionCancel:input_type -> data.TransactionCancelRequest
+	32, // 79: data.DataServer.ListIntent:input_type -> data.ListIntentRequest
+	22, // 80: data.DataServer.GetIntent:input_type -> data.GetIntentRequest
+	34, // 81: data.DataServer.WatchDeviations:input_type -> data.WatchDeviationRequest
+	55, // 82: data.DataServer.BlameConfig:input_type -> data.BlameConfigRequest
+	15, // 83: data.DataServer.ListDataStore:output_type -> data.ListDataStoreResponse
+	17, // 84: data.DataServer.GetDataStore:output_type -> data.GetDataStoreResponse
+	19, // 85: data.DataServer.CreateDataStore:output_type -> data.CreateDataStoreResponse
+	21, // 86: data.DataServer.DeleteDataStore:output_type -> data.DeleteDataStoreResponse
+	26, // 87: data.DataServer.TransactionSet:output_type -> data.TransactionSetResponse
+	31, // 88: data.DataServer.TransactionConfirm:output_type -> data.TransactionConfirmResponse
+	29, // 89: data.DataServer.TransactionCancel:output_type -> data.TransactionCancelResponse
+	33, // 90: data.DataServer.ListIntent:output_type -> data.ListIntentResponse
+	23, // 91: data.DataServer.GetIntent:output_type -> data.GetIntentResponse
+	35, // 92: data.DataServer.WatchDeviations:output_type -> data.WatchDeviationResponse
+	56, // 93: data.DataServer.BlameConfig:output_type -> data.BlameConfigResponse
+	83, // [83:94] is the sub-list for method output_type
+	72, // [72:83] is the sub-list for method input_type
+	72, // [72:72] is the sub-list for extension type_name
+	72, // [72:72] is the sub-list for extension extendee
+	0,  // [0:72] is the sub-list for field type_name
 }
 
 func init() { file_data_proto_init() }
@@ -4425,7 +4573,7 @@ func file_data_proto_init() {
 		File: protoimpl.DescBuilder{
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_data_proto_rawDesc), len(file_data_proto_rawDesc)),
-			NumEnums:      8,
+			NumEnums:      10,
 			NumMessages:   51,
 			NumExtensions: 0,
 			NumServices:   1,

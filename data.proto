@@ -34,6 +34,13 @@ service DataServer {
   rpc DeleteDataStore(DeleteDataStoreRequest) returns (DeleteDataStoreResponse);
 
   // Start a transaction
+  // Once the intents are attempted, the outcome is reported in the response:
+  // per intent and for the transaction as a whole (see
+  // TransactionSetResponse.status). A request-level problem where nothing is
+  // attempted answers with an error instead of a response: datastore locked,
+  // transaction ongoing, device locked, target not connected while a device
+  // change is needed, missing datastore name, invalid timeout, unknown
+  // datastore.
   rpc TransactionSet(TransactionSetRequest) returns (TransactionSetResponse);
   // Confirm the transaction
   rpc TransactionConfirm(TransactionConfirmRequest)
@@ -197,8 +204,9 @@ message TransactionIntent {
   repeated Update update            = 3;
   // delete indicator
   bool delete                       = 4;
-  // delete only from intended store
-  // basically keeping the config on the device but unmanaged
+  // with delete: the intent leaves the intended store and its values stay on
+  // the target as unmanaged config, unless another intent claims the same
+  // path, in which case that intent's value takes over the target
   bool orphan                       = 5;
   // non_revertive is set to true if changes in running config should not
   // automatically be reverted.
@@ -218,15 +226,45 @@ message TransactionIntent {
 }
 
 message TransactionSetResponse {
-  repeated Update                           update             = 1;
-  repeated                                  schema.Path delete = 2;
-  map<string, TransactionSetResponseIntent> intents            = 3;
-  repeated string                           warnings           = 4;
+  repeated Update update                             = 1;
+  repeated        schema.Path delete                 = 2;
+  // outcome per intent of the request, keyed by the intent name of the request
+  map<string, TransactionSetResponseIntent> intents  = 3;
+  repeated string                           warnings = 4;
+  // outcome of the transaction as a whole
+  TransactionStatus status                           = 5;
+}
+
+// Outcome of a transaction as a whole.
+enum TransactionStatus {
+  TRANSACTION_STATUS_UNSPECIFIED = 0;
+  // committed and awaiting confirm; on a dry run: would commit
+  TRANSACTION_STATUS_SUCCESS     = 1;
+  // not committed; reasons in the status and errors of the intents
+  TRANSACTION_STATUS_FAILED      = 2;
 }
 
 message TransactionSetResponseIntent {
-  repeated string warnings = 1;
-  repeated string errors   = 2;
+  repeated string warnings       = 1;
+  // reasons for a FAILED or ABORTED status
+  repeated string         errors = 2;
+  TransactionIntentStatus status = 3;
+}
+
+// Outcome of a single intent of a transaction. Retryability follows from the
+// status: FAILED needs a change of the intent, ABORTED may succeed on retry.
+enum TransactionIntentStatus {
+  TRANSACTION_INTENT_STATUS_UNSPECIFIED = 0;
+  // committed; on a dry run: would commit
+  TRANSACTION_INTENT_STATUS_SUCCESS     = 1;
+  // the intent itself is wrong, e.g. validation errors, invalid content, a
+  // priority above the user-settable maximum or a device rejection; reasons
+  // in errors; a retry of the same content fails again
+  TRANSACTION_INTENT_STATUS_FAILED      = 2;
+  // not committed, e.g. another intent of the transaction failed or the
+  // intended store could not be written after the device accepted the
+  // change; reason in errors; a retry may succeed
+  TRANSACTION_INTENT_STATUS_ABORTED     = 3;
 }
 
 message TransactionCancelRequest {
