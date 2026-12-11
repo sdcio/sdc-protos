@@ -59,6 +59,13 @@ type DataServerClient interface {
 	// deletes a datastore, either a MAIN or a CANDIDATE datastore
 	DeleteDataStore(ctx context.Context, in *DeleteDataStoreRequest, opts ...grpc.CallOption) (*DeleteDataStoreResponse, error)
 	// Start a transaction
+	// Once the intents are attempted, the outcome is reported in the response:
+	// per intent and for the transaction as a whole (see
+	// TransactionSetResponse.status). A request-level problem where nothing is
+	// attempted answers with an error instead of a response: datastore locked,
+	// transaction ongoing, device locked, target not connected while a device
+	// change is needed, missing datastore name, invalid timeout, unknown
+	// datastore.
 	TransactionSet(ctx context.Context, in *TransactionSetRequest, opts ...grpc.CallOption) (*TransactionSetResponse, error)
 	// Confirm the transaction
 	TransactionConfirm(ctx context.Context, in *TransactionConfirmRequest, opts ...grpc.CallOption) (*TransactionConfirmResponse, error)
@@ -211,6 +218,13 @@ type DataServerServer interface {
 	// deletes a datastore, either a MAIN or a CANDIDATE datastore
 	DeleteDataStore(context.Context, *DeleteDataStoreRequest) (*DeleteDataStoreResponse, error)
 	// Start a transaction
+	// Once the intents are attempted, the outcome is reported in the response:
+	// per intent and for the transaction as a whole (see
+	// TransactionSetResponse.status). A request-level problem where nothing is
+	// attempted answers with an error instead of a response: datastore locked,
+	// transaction ongoing, device locked, target not connected while a device
+	// change is needed, missing datastore name, invalid timeout, unknown
+	// datastore.
 	TransactionSet(context.Context, *TransactionSetRequest) (*TransactionSetResponse, error)
 	// Confirm the transaction
 	TransactionConfirm(context.Context, *TransactionConfirmRequest) (*TransactionConfirmResponse, error)
