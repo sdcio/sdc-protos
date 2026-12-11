@@ -4,7 +4,7 @@ go 1.26.0
 
 require (
 	github.com/sdcio/logger v0.0.3
-	golang.org/x/sys v0.48.0
+	golang.org/x/sys v0.51.0
 	google.golang.org/grpc v1.85.0
 	google.golang.org/protobuf v1.36.12
 )
