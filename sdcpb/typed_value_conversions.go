@@ -601,19 +601,18 @@ func ConvertJsonValueToTv(d any, slt *SchemaLeafType) (*TypedValue, error) {
 			Value: &TypedValue_BoolVal{BoolVal: b},
 		}, nil
 	case "decimal64":
-		arr := strings.SplitN(d.(string), ".", 2)
-		digits, err := strconv.ParseInt(arr[0], 10, 64)
-		if err != nil {
-			return nil, err
+		var s string
+		switch v := d.(type) {
+		case string:
+			s = v
+		case json.Number:
+			s = v.String()
+		case float64:
+			s = strconv.FormatFloat(v, 'f', -1, 64)
+		default:
+			return nil, fmt.Errorf("error converting %v to decimal64", d)
 		}
-		precision64, err := strconv.ParseUint(arr[1], 10, 32)
-		if err != nil {
-			return nil, err
-		}
-		precision := uint32(precision64)
-		return &TypedValue{
-			Value: &TypedValue_DecimalVal{DecimalVal: &Decimal64{Digits: digits, Precision: precision}},
-		}, nil
+		return ConvertDecimal64(s, slt)
 	case "union":
 		for _, ut := range slt.GetUnionTypes() {
 			tv, err := ConvertJsonValueToTv(d, ut)
