@@ -1,11 +1,94 @@
 package sdcpb
 
 import (
+	"encoding/json"
 	"reflect"
 	"testing"
 
 	"google.golang.org/protobuf/proto"
 )
+
+func decimalTV(digits int64, precision uint32) *TypedValue {
+	return &TypedValue{
+		Value: &TypedValue_DecimalVal{
+			DecimalVal: &Decimal64{Digits: digits, Precision: precision},
+		},
+	}
+}
+
+func TestConvertJsonValueToTvDecimal64(t *testing.T) {
+	slt := &SchemaLeafType{Type: "decimal64"}
+
+	t.Run("matches ConvertDecimal64", func(t *testing.T) {
+		for _, s := range []string{"1.5", "1.50", "2", "-0.5", ".75", "12.34"} {
+			t.Run(s, func(t *testing.T) {
+				want, err := ConvertDecimal64(s, slt)
+				if err != nil {
+					t.Fatalf("ConvertDecimal64: %v", err)
+				}
+				got, err := ConvertJsonValueToTv(s, slt)
+				if err != nil {
+					t.Fatalf("ConvertJsonValueToTv: %v", err)
+				}
+				if !proto.Equal(got, want) {
+					t.Fatalf("got %v, want %v", got, want)
+				}
+			})
+		}
+	})
+
+	t.Run("json.Number", func(t *testing.T) {
+		want, err := ConvertDecimal64("12.34", slt)
+		if err != nil {
+			t.Fatalf("ConvertDecimal64: %v", err)
+		}
+		got, err := ConvertJsonValueToTv(json.Number("12.34"), slt)
+		if err != nil {
+			t.Fatalf("ConvertJsonValueToTv: %v", err)
+		}
+		if !proto.Equal(got, want) {
+			t.Fatalf("got %v, want %v", got, want)
+		}
+	})
+
+	t.Run("float64", func(t *testing.T) {
+		got, err := ConvertJsonValueToTv(float64(1.5), slt)
+		if err != nil {
+			t.Fatalf("ConvertJsonValueToTv: %v", err)
+		}
+		if !proto.Equal(got, decimalTV(15, 1)) {
+			t.Fatalf("got %v, want %v", got, decimalTV(15, 1))
+		}
+	})
+
+	t.Run("unsupported or malformed", func(t *testing.T) {
+		badInputs := []struct {
+			name string
+			d    any
+		}{
+			{"nil", nil},
+			{"bool", true},
+			{"int", 42},
+			{"empty string", ""},
+			{"non-numeric", "abc"},
+			{"two dots", "1.2.3"},
+		}
+		for _, tc := range badInputs {
+			t.Run(tc.name, func(t *testing.T) {
+				d := tc.d
+				defer func() {
+					if r := recover(); r != nil {
+						t.Fatalf("panic: %v", r)
+					}
+				}()
+				_, err := ConvertJsonValueToTv(d, slt)
+				if err == nil {
+					t.Fatal("wanted error")
+				}
+			})
+		}
+	})
+}
 
 func TestXMLRegexConvert(t *testing.T) {
 
