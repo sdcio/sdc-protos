@@ -1234,9 +1234,11 @@ type GetIntentRequest struct {
 	// intent name
 	Intent string `protobuf:"bytes,2,opt,name=intent,proto3" json:"intent,omitempty"`
 	// format
-	Format        Format `protobuf:"varint,3,opt,name=format,proto3,enum=data.Format" json:"format,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	Format Format `protobuf:"varint,3,opt,name=format,proto3,enum=data.Format" json:"format,omitempty"`
+	// when true the render pipeline skips redaction and returns plaintext values
+	IncludeSensitive bool `protobuf:"varint,4,opt,name=include_sensitive,json=includeSensitive,proto3" json:"include_sensitive,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *GetIntentRequest) Reset() {
@@ -1288,6 +1290,13 @@ func (x *GetIntentRequest) GetFormat() Format {
 		return x.Format
 	}
 	return Format_Intent_Format_JSON
+}
+
+func (x *GetIntentRequest) GetIncludeSensitive() bool {
+	if x != nil {
+		return x.IncludeSensitive
+	}
+	return false
 }
 
 type GetIntentResponse struct {
@@ -1557,9 +1566,16 @@ type TransactionIntent struct {
 	// explicit deletes that remain as part of the intent
 	Deletes []*Path `protobuf:"bytes,8,rep,name=deletes,proto3" json:"deletes,omitempty"`
 	// paths that are meant to be reverted
-	RevertPaths   []*Path `protobuf:"bytes,10,rep,name=revert_paths,json=revertPaths,proto3" json:"revert_paths,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	RevertPaths []*Path `protobuf:"bytes,10,rep,name=revert_paths,json=revertPaths,proto3" json:"revert_paths,omitempty"`
+	// keyless XPath strings (e.g. /bgp/neighbors/auth-password) identifying
+	// leaves whose values must be redacted in northbound responses. Paths with
+	// key predicates are rejected by the server. Absence is treated as an empty
+	// slice (non-sensitive). A replace intent must re-declare all sensitive paths
+	// it considers sensitive; prior intents' slices are removed along with those
+	// intents.
+	SensitivePaths []*Path `protobuf:"bytes,11,rep,name=sensitive_paths,json=sensitivePaths,proto3" json:"sensitive_paths,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *TransactionIntent) Reset() {
@@ -1658,6 +1674,13 @@ func (x *TransactionIntent) GetDeletes() []*Path {
 func (x *TransactionIntent) GetRevertPaths() []*Path {
 	if x != nil {
 		return x.RevertPaths
+	}
+	return nil
+}
+
+func (x *TransactionIntent) GetSensitivePaths() []*Path {
+	if x != nil {
+		return x.SensitivePaths
 	}
 	return nil
 }
@@ -3752,10 +3775,12 @@ func (x *Intent) GetUpdate() []*Update {
 type BlameConfigRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
 	// datastore name
-	DatastoreName   string `protobuf:"bytes,1,opt,name=datastore_name,json=datastoreName,proto3" json:"datastore_name,omitempty"`
-	IncludeDefaults bool   `protobuf:"varint,5,opt,name=include_defaults,json=includeDefaults,proto3" json:"include_defaults,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	DatastoreName string `protobuf:"bytes,1,opt,name=datastore_name,json=datastoreName,proto3" json:"datastore_name,omitempty"`
+	// when true the render pipeline skips redaction and returns plaintext values
+	IncludeSensitive bool `protobuf:"varint,2,opt,name=include_sensitive,json=includeSensitive,proto3" json:"include_sensitive,omitempty"`
+	IncludeDefaults  bool `protobuf:"varint,5,opt,name=include_defaults,json=includeDefaults,proto3" json:"include_defaults,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *BlameConfigRequest) Reset() {
@@ -3793,6 +3818,13 @@ func (x *BlameConfigRequest) GetDatastoreName() string {
 		return x.DatastoreName
 	}
 	return ""
+}
+
+func (x *BlameConfigRequest) GetIncludeSensitive() bool {
+	if x != nil {
+		return x.IncludeSensitive
+	}
+	return false
 }
 
 func (x *BlameConfigRequest) GetIncludeDefaults() bool {
@@ -4073,11 +4105,12 @@ const file_data_proto_rawDesc = "" +
 	"\x17CreateDataStoreResponse\",\n" +
 	"\x16DeleteDataStoreRequest\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\"\x19\n" +
-	"\x17DeleteDataStoreResponse\"w\n" +
+	"\x17DeleteDataStoreResponse\"\xa4\x01\n" +
 	"\x10GetIntentRequest\x12%\n" +
 	"\x0edatastore_name\x18\x01 \x01(\tR\rdatastoreName\x12\x16\n" +
 	"\x06intent\x18\x02 \x01(\tR\x06intent\x12$\n" +
-	"\x06format\x18\x03 \x01(\x0e2\f.data.FormatR\x06format\"\xc8\x02\n" +
+	"\x06format\x18\x03 \x01(\x0e2\f.data.FormatR\x06format\x12+\n" +
+	"\x11include_sensitive\x18\x04 \x01(\bR\x10includeSensitive\"\xc8\x02\n" +
 	"\x11GetIntentResponse\x12%\n" +
 	"\x0edatastore_name\x18\x01 \x01(\tR\rdatastoreName\x12$\n" +
 	"\x06format\x18\x02 \x01(\x0e2\f.data.FormatR\x06format\x12$\n" +
@@ -4098,7 +4131,7 @@ const file_data_proto_rawDesc = "" +
 	"\aintents\x18\x05 \x03(\v2\x17.data.TransactionIntentR\aintents\x12>\n" +
 	"\x0ereplace_intent\x18\x06 \x01(\v2\x17.data.TransactionIntentR\rreplaceIntentB\n" +
 	"\n" +
-	"\b_timeout\"\xff\x02\n" +
+	"\b_timeout\"\xb6\x03\n" +
 	"\x11TransactionIntent\x12\x16\n" +
 	"\x06intent\x18\x01 \x01(\tR\x06intent\x12\x1a\n" +
 	"\bpriority\x18\x02 \x01(\x05R\bpriority\x12$\n" +
@@ -4110,7 +4143,8 @@ const file_data_proto_rawDesc = "" +
 	"\x16delete_ignore_no_exist\x18\a \x01(\bR\x13deleteIgnoreNoExist\x12&\n" +
 	"\adeletes\x18\b \x03(\v2\f.schema.PathR\adeletes\x12/\n" +
 	"\frevert_paths\x18\n" +
-	" \x03(\v2\f.schema.PathR\vrevertPaths\"\xd6\x02\n" +
+	" \x03(\v2\f.schema.PathR\vrevertPaths\x125\n" +
+	"\x0fsensitive_paths\x18\v \x03(\v2\f.schema.PathR\x0esensitivePaths\"\xd6\x02\n" +
 	"\x16TransactionSetResponse\x12$\n" +
 	"\x06update\x18\x01 \x03(\v2\f.data.UpdateR\x06update\x12$\n" +
 	"\x06delete\x18\x02 \x03(\v2\f.schema.PathR\x06delete\x12C\n" +
@@ -4264,9 +4298,10 @@ const file_data_proto_rawDesc = "" +
 	"\x06Intent\x12\x16\n" +
 	"\x06intent\x18\x01 \x01(\tR\x06intent\x12\x1a\n" +
 	"\bpriority\x18\x02 \x01(\x05R\bpriority\x12$\n" +
-	"\x06update\x18\x03 \x03(\v2\f.data.UpdateR\x06update\"f\n" +
+	"\x06update\x18\x03 \x03(\v2\f.data.UpdateR\x06update\"\x93\x01\n" +
 	"\x12BlameConfigRequest\x12%\n" +
-	"\x0edatastore_name\x18\x01 \x01(\tR\rdatastoreName\x12)\n" +
+	"\x0edatastore_name\x18\x01 \x01(\tR\rdatastoreName\x12+\n" +
+	"\x11include_sensitive\x18\x02 \x01(\bR\x10includeSensitive\x12)\n" +
 	"\x10include_defaults\x18\x05 \x01(\bR\x0fincludeDefaults\"N\n" +
 	"\x13BlameConfigResponse\x127\n" +
 	"\vconfig_tree\x18\x01 \x01(\v2\x16.data.BlameTreeElementR\n" +
@@ -4458,80 +4493,81 @@ var file_data_proto_depIdxs = []int32{
 	36, // 22: data.TransactionIntent.update:type_name -> data.Update
 	61, // 23: data.TransactionIntent.deletes:type_name -> schema.Path
 	61, // 24: data.TransactionIntent.revert_paths:type_name -> schema.Path
-	36, // 25: data.TransactionSetResponse.update:type_name -> data.Update
-	61, // 26: data.TransactionSetResponse.delete:type_name -> schema.Path
-	60, // 27: data.TransactionSetResponse.intents:type_name -> data.TransactionSetResponse.IntentsEntry
-	1,  // 28: data.TransactionSetResponse.status:type_name -> data.TransactionStatus
-	2,  // 29: data.TransactionSetResponseIntent.status:type_name -> data.TransactionIntentStatus
-	3,  // 30: data.WatchDeviationResponse.event:type_name -> data.DeviationEvent
-	4,  // 31: data.WatchDeviationResponse.reason:type_name -> data.DeviationReason
-	61, // 32: data.WatchDeviationResponse.path:type_name -> schema.Path
-	38, // 33: data.WatchDeviationResponse.expected_value:type_name -> data.TypedValue
-	38, // 34: data.WatchDeviationResponse.current_value:type_name -> data.TypedValue
-	61, // 35: data.Update.path:type_name -> schema.Path
-	38, // 36: data.Update.value:type_name -> data.TypedValue
-	61, // 37: data.DiffUpdate.path:type_name -> schema.Path
-	38, // 38: data.DiffUpdate.main_value:type_name -> data.TypedValue
-	38, // 39: data.DiffUpdate.candidate_value:type_name -> data.TypedValue
-	43, // 40: data.TypedValue.decimal_val:type_name -> data.Decimal64
-	44, // 41: data.TypedValue.leaflist_val:type_name -> data.ScalarArray
-	64, // 42: data.TypedValue.any_val:type_name -> google.protobuf.Any
-	65, // 43: data.TypedValue.empty_val:type_name -> google.protobuf.Empty
-	39, // 44: data.TypedValue.identityref_val:type_name -> data.IdentityRef
-	61, // 45: data.UpdateResult.path:type_name -> schema.Path
-	9,  // 46: data.UpdateResult.op:type_name -> data.UpdateResult.Operation
-	36, // 47: data.Notification.update:type_name -> data.Update
-	61, // 48: data.Notification.delete:type_name -> schema.Path
-	38, // 49: data.ScalarArray.element:type_name -> data.TypedValue
-	7,  // 50: data.NetconfOptions.commit_candidate:type_name -> data.CommitCandidate
-	48, // 51: data.Target.tls:type_name -> data.TLS
-	49, // 52: data.Target.credentials:type_name -> data.Credentials
-	46, // 53: data.Target.gnmi_opts:type_name -> data.GnmiOptions
-	45, // 54: data.Target.netconf_opts:type_name -> data.NetconfOptions
-	6,  // 55: data.Target.status:type_name -> data.TargetStatus
-	51, // 56: data.Sync.config:type_name -> data.SyncConfig
-	47, // 57: data.SyncConfig.target:type_name -> data.Target
-	8,  // 58: data.SyncConfig.mode:type_name -> data.SyncMode
-	61, // 59: data.Subscription.path:type_name -> schema.Path
-	62, // 60: data.Subscription.data_type:type_name -> schema.DataType
-	61, // 61: data.Watch.path:type_name -> schema.Path
-	62, // 62: data.Watch.data_type:type_name -> schema.DataType
-	36, // 63: data.Intent.update:type_name -> data.Update
-	57, // 64: data.BlameConfigResponse.config_tree:type_name -> data.BlameTreeElement
-	38, // 65: data.BlameTreeElement.value:type_name -> data.TypedValue
-	38, // 66: data.BlameTreeElement.deviation_value:type_name -> data.TypedValue
-	57, // 67: data.BlameTreeElement.childs:type_name -> data.BlameTreeElement
-	61, // 68: data.PathValue.path:type_name -> schema.Path
-	38, // 69: data.PathValue.value:type_name -> data.TypedValue
-	58, // 70: data.PathValues.path_values:type_name -> data.PathValue
-	27, // 71: data.TransactionSetResponse.IntentsEntry.value:type_name -> data.TransactionSetResponseIntent
-	14, // 72: data.DataServer.ListDataStore:input_type -> data.ListDataStoreRequest
-	16, // 73: data.DataServer.GetDataStore:input_type -> data.GetDataStoreRequest
-	18, // 74: data.DataServer.CreateDataStore:input_type -> data.CreateDataStoreRequest
-	20, // 75: data.DataServer.DeleteDataStore:input_type -> data.DeleteDataStoreRequest
-	24, // 76: data.DataServer.TransactionSet:input_type -> data.TransactionSetRequest
-	30, // 77: data.DataServer.TransactionConfirm:input_type -> data.TransactionConfirmRequest
-	28, // 78: data.DataServer.TransactionCancel:input_type -> data.TransactionCancelRequest
-	32, // 79: data.DataServer.ListIntent:input_type -> data.ListIntentRequest
-	22, // 80: data.DataServer.GetIntent:input_type -> data.GetIntentRequest
-	34, // 81: data.DataServer.WatchDeviations:input_type -> data.WatchDeviationRequest
-	55, // 82: data.DataServer.BlameConfig:input_type -> data.BlameConfigRequest
-	15, // 83: data.DataServer.ListDataStore:output_type -> data.ListDataStoreResponse
-	17, // 84: data.DataServer.GetDataStore:output_type -> data.GetDataStoreResponse
-	19, // 85: data.DataServer.CreateDataStore:output_type -> data.CreateDataStoreResponse
-	21, // 86: data.DataServer.DeleteDataStore:output_type -> data.DeleteDataStoreResponse
-	26, // 87: data.DataServer.TransactionSet:output_type -> data.TransactionSetResponse
-	31, // 88: data.DataServer.TransactionConfirm:output_type -> data.TransactionConfirmResponse
-	29, // 89: data.DataServer.TransactionCancel:output_type -> data.TransactionCancelResponse
-	33, // 90: data.DataServer.ListIntent:output_type -> data.ListIntentResponse
-	23, // 91: data.DataServer.GetIntent:output_type -> data.GetIntentResponse
-	35, // 92: data.DataServer.WatchDeviations:output_type -> data.WatchDeviationResponse
-	56, // 93: data.DataServer.BlameConfig:output_type -> data.BlameConfigResponse
-	83, // [83:94] is the sub-list for method output_type
-	72, // [72:83] is the sub-list for method input_type
-	72, // [72:72] is the sub-list for extension type_name
-	72, // [72:72] is the sub-list for extension extendee
-	0,  // [0:72] is the sub-list for field type_name
+	61, // 25: data.TransactionIntent.sensitive_paths:type_name -> schema.Path
+	36, // 26: data.TransactionSetResponse.update:type_name -> data.Update
+	61, // 27: data.TransactionSetResponse.delete:type_name -> schema.Path
+	60, // 28: data.TransactionSetResponse.intents:type_name -> data.TransactionSetResponse.IntentsEntry
+	1,  // 29: data.TransactionSetResponse.status:type_name -> data.TransactionStatus
+	2,  // 30: data.TransactionSetResponseIntent.status:type_name -> data.TransactionIntentStatus
+	3,  // 31: data.WatchDeviationResponse.event:type_name -> data.DeviationEvent
+	4,  // 32: data.WatchDeviationResponse.reason:type_name -> data.DeviationReason
+	61, // 33: data.WatchDeviationResponse.path:type_name -> schema.Path
+	38, // 34: data.WatchDeviationResponse.expected_value:type_name -> data.TypedValue
+	38, // 35: data.WatchDeviationResponse.current_value:type_name -> data.TypedValue
+	61, // 36: data.Update.path:type_name -> schema.Path
+	38, // 37: data.Update.value:type_name -> data.TypedValue
+	61, // 38: data.DiffUpdate.path:type_name -> schema.Path
+	38, // 39: data.DiffUpdate.main_value:type_name -> data.TypedValue
+	38, // 40: data.DiffUpdate.candidate_value:type_name -> data.TypedValue
+	43, // 41: data.TypedValue.decimal_val:type_name -> data.Decimal64
+	44, // 42: data.TypedValue.leaflist_val:type_name -> data.ScalarArray
+	64, // 43: data.TypedValue.any_val:type_name -> google.protobuf.Any
+	65, // 44: data.TypedValue.empty_val:type_name -> google.protobuf.Empty
+	39, // 45: data.TypedValue.identityref_val:type_name -> data.IdentityRef
+	61, // 46: data.UpdateResult.path:type_name -> schema.Path
+	9,  // 47: data.UpdateResult.op:type_name -> data.UpdateResult.Operation
+	36, // 48: data.Notification.update:type_name -> data.Update
+	61, // 49: data.Notification.delete:type_name -> schema.Path
+	38, // 50: data.ScalarArray.element:type_name -> data.TypedValue
+	7,  // 51: data.NetconfOptions.commit_candidate:type_name -> data.CommitCandidate
+	48, // 52: data.Target.tls:type_name -> data.TLS
+	49, // 53: data.Target.credentials:type_name -> data.Credentials
+	46, // 54: data.Target.gnmi_opts:type_name -> data.GnmiOptions
+	45, // 55: data.Target.netconf_opts:type_name -> data.NetconfOptions
+	6,  // 56: data.Target.status:type_name -> data.TargetStatus
+	51, // 57: data.Sync.config:type_name -> data.SyncConfig
+	47, // 58: data.SyncConfig.target:type_name -> data.Target
+	8,  // 59: data.SyncConfig.mode:type_name -> data.SyncMode
+	61, // 60: data.Subscription.path:type_name -> schema.Path
+	62, // 61: data.Subscription.data_type:type_name -> schema.DataType
+	61, // 62: data.Watch.path:type_name -> schema.Path
+	62, // 63: data.Watch.data_type:type_name -> schema.DataType
+	36, // 64: data.Intent.update:type_name -> data.Update
+	57, // 65: data.BlameConfigResponse.config_tree:type_name -> data.BlameTreeElement
+	38, // 66: data.BlameTreeElement.value:type_name -> data.TypedValue
+	38, // 67: data.BlameTreeElement.deviation_value:type_name -> data.TypedValue
+	57, // 68: data.BlameTreeElement.childs:type_name -> data.BlameTreeElement
+	61, // 69: data.PathValue.path:type_name -> schema.Path
+	38, // 70: data.PathValue.value:type_name -> data.TypedValue
+	58, // 71: data.PathValues.path_values:type_name -> data.PathValue
+	27, // 72: data.TransactionSetResponse.IntentsEntry.value:type_name -> data.TransactionSetResponseIntent
+	14, // 73: data.DataServer.ListDataStore:input_type -> data.ListDataStoreRequest
+	16, // 74: data.DataServer.GetDataStore:input_type -> data.GetDataStoreRequest
+	18, // 75: data.DataServer.CreateDataStore:input_type -> data.CreateDataStoreRequest
+	20, // 76: data.DataServer.DeleteDataStore:input_type -> data.DeleteDataStoreRequest
+	24, // 77: data.DataServer.TransactionSet:input_type -> data.TransactionSetRequest
+	30, // 78: data.DataServer.TransactionConfirm:input_type -> data.TransactionConfirmRequest
+	28, // 79: data.DataServer.TransactionCancel:input_type -> data.TransactionCancelRequest
+	32, // 80: data.DataServer.ListIntent:input_type -> data.ListIntentRequest
+	22, // 81: data.DataServer.GetIntent:input_type -> data.GetIntentRequest
+	34, // 82: data.DataServer.WatchDeviations:input_type -> data.WatchDeviationRequest
+	55, // 83: data.DataServer.BlameConfig:input_type -> data.BlameConfigRequest
+	15, // 84: data.DataServer.ListDataStore:output_type -> data.ListDataStoreResponse
+	17, // 85: data.DataServer.GetDataStore:output_type -> data.GetDataStoreResponse
+	19, // 86: data.DataServer.CreateDataStore:output_type -> data.CreateDataStoreResponse
+	21, // 87: data.DataServer.DeleteDataStore:output_type -> data.DeleteDataStoreResponse
+	26, // 88: data.DataServer.TransactionSet:output_type -> data.TransactionSetResponse
+	31, // 89: data.DataServer.TransactionConfirm:output_type -> data.TransactionConfirmResponse
+	29, // 90: data.DataServer.TransactionCancel:output_type -> data.TransactionCancelResponse
+	33, // 91: data.DataServer.ListIntent:output_type -> data.ListIntentResponse
+	23, // 92: data.DataServer.GetIntent:output_type -> data.GetIntentResponse
+	35, // 93: data.DataServer.WatchDeviations:output_type -> data.WatchDeviationResponse
+	56, // 94: data.DataServer.BlameConfig:output_type -> data.BlameConfigResponse
+	84, // [84:95] is the sub-list for method output_type
+	73, // [73:84] is the sub-list for method input_type
+	73, // [73:73] is the sub-list for extension type_name
+	73, // [73:73] is the sub-list for extension extendee
+	0,  // [0:73] is the sub-list for field type_name
 }
 
 func init() { file_data_proto_init() }
