@@ -1,17 +1,134 @@
 package sdcpb
 
 import (
+	"fmt"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 )
 
 func stringType(patterns ...*SchemaPattern) *SchemaLeafType {
 	return &SchemaLeafType{Type: "string", Patterns: patterns}
 }
 
+// usePatternStore installs a fresh production-configured store as the
+// package cache for the duration of the test.
+func usePatternStore(t *testing.T) {
+	t.Helper()
+	prev := patternCache
+	patternCache = newPatternStore(patternIdleTTL, patternSweepInterval, patternCacheMax, monotonicSeconds)
+	t.Cleanup(func() { patternCache = prev })
+}
+
+type fakeClock struct{ sec atomic.Int64 }
+
+func (c *fakeClock) now() int64              { return c.sec.Load() }
+func (c *fakeClock) advance(d time.Duration) { c.sec.Add(int64(d / time.Second)) }
+
+func mustGet(t *testing.T, s *patternStore, text string) {
+	t.Helper()
+	if _, err := s.get(text); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func cached(s *patternStore, text string) bool {
+	_, ok := s.entries.Load(text)
+	return ok
+}
+
+func TestPatternStoreIdleEviction(t *testing.T) {
+	clk := &fakeClock{}
+	s := newPatternStore(30*time.Minute, time.Minute, 100, clk.now)
+
+	mustGet(t, s, `stale`)
+	mustGet(t, s, `active`)
+	for i := 0; i < 31; i++ {
+		clk.advance(time.Minute)
+		mustGet(t, s, `active`)
+	}
+
+	if cached(s, `stale`) {
+		t.Fatal("expected idle entry to be swept")
+	}
+	if !cached(s, `active`) {
+		t.Fatal("expected entry in use to stay cached")
+	}
+	if s.len() != 1 {
+		t.Fatalf("size=%d, want 1", s.len())
+	}
+}
+
+func TestPatternStoreSweepRateLimited(t *testing.T) {
+	clk := &fakeClock{}
+	s := newPatternStore(0, time.Minute, 100, clk.now)
+
+	mustGet(t, s, `a`)
+	clk.advance(30 * time.Second)
+	mustGet(t, s, `b`)
+	if !cached(s, `a`) {
+		t.Fatal("expected no sweep before sweepInterval elapsed")
+	}
+
+	clk.advance(30 * time.Second)
+	mustGet(t, s, `b`)
+	if cached(s, `a`) {
+		t.Fatal("expected sweep once sweepInterval elapsed")
+	}
+}
+
+func TestPatternStoreHardLimit(t *testing.T) {
+	clk := &fakeClock{}
+	s := newPatternStore(time.Hour, time.Hour, 10, clk.now)
+
+	for i := 0; i < 10; i++ {
+		mustGet(t, s, fmt.Sprintf("p%d", i))
+		clk.advance(time.Second)
+	}
+	if s.len() != 10 {
+		t.Fatalf("size=%d, want 10 before overflow", s.len())
+	}
+
+	mustGet(t, s, `p10`)
+	if s.len() != 9 {
+		t.Fatalf("size=%d, want 9 after overflow eviction", s.len())
+	}
+	for _, evicted := range []string{"p0", "p1"} {
+		if cached(s, evicted) {
+			t.Fatalf("expected longest-idle %s to be evicted", evicted)
+		}
+	}
+	if !cached(s, `p10`) {
+		t.Fatal("expected newest entry to stay cached")
+	}
+}
+
+func TestPatternStoreRecompilesAfterEviction(t *testing.T) {
+	clk := &fakeClock{}
+	s := newPatternStore(0, time.Second, 100, clk.now)
+
+	re1, err := s.get(`[a-z]+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	clk.advance(2 * time.Second)
+	mustGet(t, s, `other`)
+	re2, err := s.get(`[a-z]+`)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if re1 == re2 {
+		t.Fatal("expected a fresh compile after eviction")
+	}
+	if !re2.MatchString("abc") {
+		t.Fatal("recompiled pattern does not match")
+	}
+}
+
 func TestCompiledPatternCacheHit(t *testing.T) {
-	resetPatternCache()
+	usePatternStore(t)
 	re1, err := compiledPattern(`[a-z]+`)
 	if err != nil {
 		t.Fatal(err)
@@ -26,7 +143,7 @@ func TestCompiledPatternCacheHit(t *testing.T) {
 }
 
 func TestConvertStringPatterns(t *testing.T) {
-	resetPatternCache()
+	usePatternStore(t)
 	tests := []struct {
 		name     string
 		value    string
@@ -56,7 +173,7 @@ func TestConvertStringPatterns(t *testing.T) {
 }
 
 func TestConvertStringInvalidPatternRepeated(t *testing.T) {
-	resetPatternCache()
+	usePatternStore(t)
 	lst := stringType(&SchemaPattern{Pattern: `(unclosed`})
 	var first string
 	for i := 0; i < 3; i++ {
@@ -76,7 +193,7 @@ func TestConvertStringInvalidPatternRepeated(t *testing.T) {
 }
 
 func TestConvertStringConcurrent(t *testing.T) {
-	resetPatternCache()
+	usePatternStore(t)
 	lst := stringType(&SchemaPattern{Pattern: `[a-z]+`}, &SchemaPattern{Pattern: `(bad`})
 	ok := stringType(&SchemaPattern{Pattern: `[a-z]+`})
 	var wg sync.WaitGroup

@@ -17,5 +17,5 @@ The Go regular expression derived from a Pattern text. It is independent of the 
 _Avoid_: Compiled regex
 
 **Pattern cache**:
-The process-wide store of Compiled patterns, keyed by Pattern text.
+The process-wide store of Compiled patterns, keyed by Pattern text. Entries unused for a while are evicted and recompiled on their next use.
 _Avoid_: Regex cache
