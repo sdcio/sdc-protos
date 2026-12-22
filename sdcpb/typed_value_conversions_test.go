@@ -248,3 +248,36 @@ func TestConvertBits(t *testing.T) {
 		})
 	}
 }
+
+func TestConvertJsonValueToTvMissingType(t *testing.T) {
+	leafref := func(target *SchemaLeafType) *SchemaLeafType {
+		return &SchemaLeafType{Type: "leafref", Leafref: "/a/b", LeafrefTargetType: target}
+	}
+	tests := []struct {
+		name    string
+		slt     *SchemaLeafType
+		want    string
+		wantErr bool
+	}{
+		{name: "nil type", slt: nil, wantErr: true},
+		{name: "leafref without target type", slt: leafref(nil), wantErr: true},
+		{name: "chained leafref without target type", slt: leafref(leafref(nil)), wantErr: true},
+		{name: "chained leafref", slt: leafref(leafref(&SchemaLeafType{Type: "string"})), want: "foo"},
+		{
+			name: "union skips member without target type",
+			slt:  &SchemaLeafType{Type: "union", UnionTypes: []*SchemaLeafType{leafref(nil), {Type: "string"}}},
+			want: "foo",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := ConvertJsonValueToTv("foo", tt.slt)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("ConvertJsonValueToTv() error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if err == nil && got.GetStringVal() != tt.want {
+				t.Errorf("ConvertJsonValueToTv() = %v, want %q", got, tt.want)
+			}
+		})
+	}
+}
