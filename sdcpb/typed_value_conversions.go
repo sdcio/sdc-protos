@@ -122,6 +122,26 @@ func ConvertIdentityRef(value string, schemaType *SchemaLeafType) (*TypedValue, 
 	}, nil
 }
 
+// validateIdentityrefQualifier reports whether the qualifier in value names
+// the module or schema prefix registered for the identity it qualifies. Bare
+// values carry no qualifier. An identity absent from the schema maps cannot be
+// judged here; ConvertIdentityRef reports it as not found.
+func validateIdentityrefQualifier(value string, slt *SchemaLeafType) error {
+	qualifier, local, found := strings.Cut(value, ":")
+	if !found {
+		return nil
+	}
+	module := slt.GetModulePrefixMap()[local]
+	prefix := slt.GetIdentityPrefixesMap()[local]
+	if module == "" && prefix == "" {
+		return nil
+	}
+	if (module != "" && qualifier == module) || (prefix != "" && qualifier == prefix) {
+		return nil
+	}
+	return fmt.Errorf("identityref value %q has invalid qualifier %q for identity %q", value, qualifier, local)
+}
+
 func ConvertBinary(value string, slt *SchemaLeafType) (*TypedValue, error) {
 	// Binary is basically a base64 encoded string that might carry a length restriction
 	// so we should be fine with delegating to string
@@ -529,6 +549,9 @@ func ConvertJsonValueToTv(d any, slt *SchemaLeafType) (*TypedValue, error) {
 		v, ok := d.(string)
 		if !ok {
 			return nil, fmt.Errorf("error converting %v to string", v)
+		}
+		if err := validateIdentityrefQualifier(v, slt); err != nil {
+			return nil, err
 		}
 		return TVFromString(slt, v, 0)
 	case "uint64", "uint32", "uint16", "uint8":

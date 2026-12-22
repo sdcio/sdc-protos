@@ -248,3 +248,72 @@ func TestConvertBits(t *testing.T) {
 		})
 	}
 }
+
+func TestConvertJsonValueToTvIdentityrefQualifier(t *testing.T) {
+	idType := &SchemaLeafType{
+		Type:                "identityref",
+		TypeName:            "crypto-alg",
+		IdentityPrefixesMap: map[string]string{"rsa": "crypto-types"},
+		ModulePrefixMap:     map[string]string{"rsa": "sdcio-identity-types"},
+	}
+	leafref := func(target *SchemaLeafType) *SchemaLeafType {
+		return &SchemaLeafType{Type: "leafref", Leafref: "/a/b", LeafrefTargetType: target}
+	}
+	union := &SchemaLeafType{Type: "union", UnionTypes: []*SchemaLeafType{idType, {Type: "string"}}}
+
+	wantID := &TypedValue{Value: &TypedValue_IdentityrefVal{IdentityrefVal: &IdentityRef{
+		Value: "rsa", Prefix: "crypto-types", Module: "sdcio-identity-types",
+	}}}
+	wantStr := func(s string) *TypedValue {
+		return &TypedValue{Value: &TypedValue_StringVal{StringVal: s}}
+	}
+
+	tests := []struct {
+		name    string
+		slt     *SchemaLeafType
+		value   string
+		want    *TypedValue
+		wantErr bool
+	}{
+		{name: "bare", slt: idType, value: "rsa", want: wantID},
+		{name: "module qualifier", slt: idType, value: "sdcio-identity-types:rsa", want: wantID},
+		{name: "schema prefix qualifier", slt: idType, value: "crypto-types:rsa", want: wantID},
+		{name: "wrong qualifier", slt: idType, value: "bogus:rsa", wantErr: true},
+		{name: "unknown identity", slt: idType, value: "sdcio-identity-types:nope", wantErr: true},
+		{name: "leafref chain with module qualifier", slt: leafref(leafref(idType)), value: "sdcio-identity-types:rsa", want: wantID},
+		{name: "leafref chain with wrong qualifier", slt: leafref(idType), value: "bogus:rsa", wantErr: true},
+		{name: "union falls through to string on wrong qualifier", slt: union, value: "bogus:rsa", want: wantStr("bogus:rsa")},
+		{name: "union matches identityref on module qualifier", slt: union, value: "sdcio-identity-types:rsa", want: wantID},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := ConvertJsonValueToTv(tt.value, tt.slt)
+			if (err != nil) != tt.wantErr {
+				t.Fatalf("ConvertJsonValueToTv() error = %v, wantErr %v", err, tt.wantErr)
+			}
+			if err == nil && !proto.Equal(got, tt.want) {
+				t.Errorf("ConvertJsonValueToTv() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestTVFromStringIdentityrefQualifierUnchanged(t *testing.T) {
+	idType := &SchemaLeafType{
+		Type:                "identityref",
+		TypeName:            "crypto-alg",
+		IdentityPrefixesMap: map[string]string{"rsa": "crypto-types"},
+		ModulePrefixMap:     map[string]string{"rsa": "sdcio-identity-types"},
+	}
+	// XML text conversion resolves the qualifier as a document-chosen namespace
+	// alias, so TVFromString stays lenient; only JSON validates it.
+	for _, value := range []string{"rsa", "sdcio-identity-types:rsa", "x:rsa", "bogus:rsa"} {
+		got, err := TVFromString(idType, value, 0)
+		if err != nil {
+			t.Fatalf("TVFromString(%q) error = %v", value, err)
+		}
+		if got.GetIdentityrefVal().GetValue() != "rsa" {
+			t.Errorf("TVFromString(%q) = %v, want identity rsa", value, got)
+		}
+	}
+}
