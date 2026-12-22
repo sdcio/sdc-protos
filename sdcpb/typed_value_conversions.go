@@ -513,6 +513,10 @@ func ConvertBits(value string, slt *SchemaLeafType) (*TypedValue, error) {
 }
 
 func ConvertJsonValueToTv(d any, slt *SchemaLeafType) (*TypedValue, error) {
+	if slt == nil {
+		return nil, fmt.Errorf("schemaType cannot be nil")
+	}
+
 	var err error
 	switch slt.Type {
 	case "string":
