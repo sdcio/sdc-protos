@@ -1506,9 +1506,14 @@ type ContainerSchema struct {
 	IsState            bool                   `protobuf:"varint,21,opt,name=is_state,json=isState,proto3" json:"is_state,omitempty"`
 	IsUserOrdered      bool                   `protobuf:"varint,22,opt,name=is_user_ordered,json=isUserOrdered,proto3" json:"is_user_ordered,omitempty"`
 	IfFeature          []string               `protobuf:"bytes,23,rep,name=if_feature,json=ifFeature,proto3" json:"if_feature,omitempty"`
-	ChoiceInfo         *ChoiceInfo            `protobuf:"bytes,30,opt,name=choice_info,json=choiceInfo,proto3" json:"choice_info,omitempty"`
-	unknownFields      protoimpl.UnknownFields
-	sizeCache          protoimpl.SizeCache
+	// unique_constraints holds the YANG `unique` constraints (RFC 7950 § 7.8.3)
+	// for list nodes. Each entry represents one `unique` statement; the
+	// `elements` field carries the space-split descendant schema-node identifiers
+	// named in that statement (e.g. `unique "ip port"` → ["ip", "port"]).
+	UniqueConstraints []*UniqueConstraint `protobuf:"bytes,24,rep,name=unique_constraints,json=uniqueConstraints,proto3" json:"unique_constraints,omitempty"`
+	ChoiceInfo        *ChoiceInfo         `protobuf:"bytes,30,opt,name=choice_info,json=choiceInfo,proto3" json:"choice_info,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
 }
 
 func (x *ContainerSchema) Reset() {
@@ -1674,9 +1679,63 @@ func (x *ContainerSchema) GetIfFeature() []string {
 	return nil
 }
 
+func (x *ContainerSchema) GetUniqueConstraints() []*UniqueConstraint {
+	if x != nil {
+		return x.UniqueConstraints
+	}
+	return nil
+}
+
 func (x *ContainerSchema) GetChoiceInfo() *ChoiceInfo {
 	if x != nil {
 		return x.ChoiceInfo
+	}
+	return nil
+}
+
+// UniqueConstraint represents one YANG `unique` statement on a list node.
+// Each element is a descendant schema-node identifier (RFC 7950 § 14);
+// together they form the tuple that must be unique across all list entries.
+type UniqueConstraint struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Elements      []string               `protobuf:"bytes,1,rep,name=elements,proto3" json:"elements,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *UniqueConstraint) Reset() {
+	*x = UniqueConstraint{}
+	mi := &file_schema_proto_msgTypes[24]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *UniqueConstraint) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*UniqueConstraint) ProtoMessage() {}
+
+func (x *UniqueConstraint) ProtoReflect() protoreflect.Message {
+	mi := &file_schema_proto_msgTypes[24]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use UniqueConstraint.ProtoReflect.Descriptor instead.
+func (*UniqueConstraint) Descriptor() ([]byte, []int) {
+	return file_schema_proto_rawDescGZIP(), []int{24}
+}
+
+func (x *UniqueConstraint) GetElements() []string {
+	if x != nil {
+		return x.Elements
 	}
 	return nil
 }
@@ -1691,7 +1750,7 @@ type MandatoryChild struct {
 
 func (x *MandatoryChild) Reset() {
 	*x = MandatoryChild{}
-	mi := &file_schema_proto_msgTypes[24]
+	mi := &file_schema_proto_msgTypes[25]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1703,7 +1762,7 @@ func (x *MandatoryChild) String() string {
 func (*MandatoryChild) ProtoMessage() {}
 
 func (x *MandatoryChild) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_proto_msgTypes[24]
+	mi := &file_schema_proto_msgTypes[25]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1716,7 +1775,7 @@ func (x *MandatoryChild) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MandatoryChild.ProtoReflect.Descriptor instead.
 func (*MandatoryChild) Descriptor() ([]byte, []int) {
-	return file_schema_proto_rawDescGZIP(), []int{24}
+	return file_schema_proto_rawDescGZIP(), []int{25}
 }
 
 func (x *MandatoryChild) GetName() string {
@@ -1757,7 +1816,7 @@ type LeafListSchema struct {
 
 func (x *LeafListSchema) Reset() {
 	*x = LeafListSchema{}
-	mi := &file_schema_proto_msgTypes[25]
+	mi := &file_schema_proto_msgTypes[26]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1769,7 +1828,7 @@ func (x *LeafListSchema) String() string {
 func (*LeafListSchema) ProtoMessage() {}
 
 func (x *LeafListSchema) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_proto_msgTypes[25]
+	mi := &file_schema_proto_msgTypes[26]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1782,7 +1841,7 @@ func (x *LeafListSchema) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeafListSchema.ProtoReflect.Descriptor instead.
 func (*LeafListSchema) Descriptor() ([]byte, []int) {
-	return file_schema_proto_rawDescGZIP(), []int{25}
+	return file_schema_proto_rawDescGZIP(), []int{26}
 }
 
 func (x *LeafListSchema) GetName() string {
@@ -1920,7 +1979,7 @@ type LeafSchema struct {
 
 func (x *LeafSchema) Reset() {
 	*x = LeafSchema{}
-	mi := &file_schema_proto_msgTypes[26]
+	mi := &file_schema_proto_msgTypes[27]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -1932,7 +1991,7 @@ func (x *LeafSchema) String() string {
 func (*LeafSchema) ProtoMessage() {}
 
 func (x *LeafSchema) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_proto_msgTypes[26]
+	mi := &file_schema_proto_msgTypes[27]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -1945,7 +2004,7 @@ func (x *LeafSchema) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use LeafSchema.ProtoReflect.Descriptor instead.
 func (*LeafSchema) Descriptor() ([]byte, []int) {
-	return file_schema_proto_rawDescGZIP(), []int{26}
+	return file_schema_proto_rawDescGZIP(), []int{27}
 }
 
 func (x *LeafSchema) GetName() string {
@@ -2077,7 +2136,7 @@ type SchemaLeafType struct {
 
 func (x *SchemaLeafType) Reset() {
 	*x = SchemaLeafType{}
-	mi := &file_schema_proto_msgTypes[27]
+	mi := &file_schema_proto_msgTypes[28]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2089,7 +2148,7 @@ func (x *SchemaLeafType) String() string {
 func (*SchemaLeafType) ProtoMessage() {}
 
 func (x *SchemaLeafType) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_proto_msgTypes[27]
+	mi := &file_schema_proto_msgTypes[28]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2102,7 +2161,7 @@ func (x *SchemaLeafType) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SchemaLeafType.ProtoReflect.Descriptor instead.
 func (*SchemaLeafType) Descriptor() ([]byte, []int) {
-	return file_schema_proto_rawDescGZIP(), []int{27}
+	return file_schema_proto_rawDescGZIP(), []int{28}
 }
 
 func (x *SchemaLeafType) GetType() string {
@@ -2213,7 +2272,7 @@ type MustStatement struct {
 
 func (x *MustStatement) Reset() {
 	*x = MustStatement{}
-	mi := &file_schema_proto_msgTypes[28]
+	mi := &file_schema_proto_msgTypes[29]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2225,7 +2284,7 @@ func (x *MustStatement) String() string {
 func (*MustStatement) ProtoMessage() {}
 
 func (x *MustStatement) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_proto_msgTypes[28]
+	mi := &file_schema_proto_msgTypes[29]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2238,7 +2297,7 @@ func (x *MustStatement) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use MustStatement.ProtoReflect.Descriptor instead.
 func (*MustStatement) Descriptor() ([]byte, []int) {
-	return file_schema_proto_rawDescGZIP(), []int{28}
+	return file_schema_proto_rawDescGZIP(), []int{29}
 }
 
 func (x *MustStatement) GetStatement() string {
@@ -2267,7 +2326,7 @@ type PathElem struct {
 
 func (x *PathElem) Reset() {
 	*x = PathElem{}
-	mi := &file_schema_proto_msgTypes[29]
+	mi := &file_schema_proto_msgTypes[30]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2279,7 +2338,7 @@ func (x *PathElem) String() string {
 func (*PathElem) ProtoMessage() {}
 
 func (x *PathElem) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_proto_msgTypes[29]
+	mi := &file_schema_proto_msgTypes[30]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2292,7 +2351,7 @@ func (x *PathElem) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use PathElem.ProtoReflect.Descriptor instead.
 func (*PathElem) Descriptor() ([]byte, []int) {
-	return file_schema_proto_rawDescGZIP(), []int{29}
+	return file_schema_proto_rawDescGZIP(), []int{30}
 }
 
 func (x *PathElem) GetName() string {
@@ -2321,7 +2380,7 @@ type Path struct {
 
 func (x *Path) Reset() {
 	*x = Path{}
-	mi := &file_schema_proto_msgTypes[30]
+	mi := &file_schema_proto_msgTypes[31]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2333,7 +2392,7 @@ func (x *Path) String() string {
 func (*Path) ProtoMessage() {}
 
 func (x *Path) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_proto_msgTypes[30]
+	mi := &file_schema_proto_msgTypes[31]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2346,7 +2405,7 @@ func (x *Path) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Path.ProtoReflect.Descriptor instead.
 func (*Path) Descriptor() ([]byte, []int) {
-	return file_schema_proto_rawDescGZIP(), []int{30}
+	return file_schema_proto_rawDescGZIP(), []int{31}
 }
 
 func (x *Path) GetOrigin() string {
@@ -2387,7 +2446,7 @@ type SchemaPattern struct {
 
 func (x *SchemaPattern) Reset() {
 	*x = SchemaPattern{}
-	mi := &file_schema_proto_msgTypes[31]
+	mi := &file_schema_proto_msgTypes[32]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2399,7 +2458,7 @@ func (x *SchemaPattern) String() string {
 func (*SchemaPattern) ProtoMessage() {}
 
 func (x *SchemaPattern) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_proto_msgTypes[31]
+	mi := &file_schema_proto_msgTypes[32]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2412,7 +2471,7 @@ func (x *SchemaPattern) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SchemaPattern.ProtoReflect.Descriptor instead.
 func (*SchemaPattern) Descriptor() ([]byte, []int) {
-	return file_schema_proto_rawDescGZIP(), []int{31}
+	return file_schema_proto_rawDescGZIP(), []int{32}
 }
 
 func (x *SchemaPattern) GetPattern() string {
@@ -2439,7 +2498,7 @@ type SchemaMinMaxType struct {
 
 func (x *SchemaMinMaxType) Reset() {
 	*x = SchemaMinMaxType{}
-	mi := &file_schema_proto_msgTypes[32]
+	mi := &file_schema_proto_msgTypes[33]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2451,7 +2510,7 @@ func (x *SchemaMinMaxType) String() string {
 func (*SchemaMinMaxType) ProtoMessage() {}
 
 func (x *SchemaMinMaxType) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_proto_msgTypes[32]
+	mi := &file_schema_proto_msgTypes[33]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2464,7 +2523,7 @@ func (x *SchemaMinMaxType) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use SchemaMinMaxType.ProtoReflect.Descriptor instead.
 func (*SchemaMinMaxType) Descriptor() ([]byte, []int) {
-	return file_schema_proto_rawDescGZIP(), []int{32}
+	return file_schema_proto_rawDescGZIP(), []int{33}
 }
 
 func (x *SchemaMinMaxType) GetMin() *Number {
@@ -2491,7 +2550,7 @@ type Number struct {
 
 func (x *Number) Reset() {
 	*x = Number{}
-	mi := &file_schema_proto_msgTypes[33]
+	mi := &file_schema_proto_msgTypes[34]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2503,7 +2562,7 @@ func (x *Number) String() string {
 func (*Number) ProtoMessage() {}
 
 func (x *Number) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_proto_msgTypes[33]
+	mi := &file_schema_proto_msgTypes[34]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2516,7 +2575,7 @@ func (x *Number) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Number.ProtoReflect.Descriptor instead.
 func (*Number) Descriptor() ([]byte, []int) {
-	return file_schema_proto_rawDescGZIP(), []int{33}
+	return file_schema_proto_rawDescGZIP(), []int{34}
 }
 
 func (x *Number) GetValue() uint64 {
@@ -2545,7 +2604,7 @@ type Bit struct {
 
 func (x *Bit) Reset() {
 	*x = Bit{}
-	mi := &file_schema_proto_msgTypes[34]
+	mi := &file_schema_proto_msgTypes[35]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2557,7 +2616,7 @@ func (x *Bit) String() string {
 func (*Bit) ProtoMessage() {}
 
 func (x *Bit) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_proto_msgTypes[34]
+	mi := &file_schema_proto_msgTypes[35]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2570,7 +2629,7 @@ func (x *Bit) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use Bit.ProtoReflect.Descriptor instead.
 func (*Bit) Descriptor() ([]byte, []int) {
-	return file_schema_proto_rawDescGZIP(), []int{34}
+	return file_schema_proto_rawDescGZIP(), []int{35}
 }
 
 func (x *Bit) GetName() string {
@@ -2600,7 +2659,7 @@ type ChoiceInfo struct {
 
 func (x *ChoiceInfo) Reset() {
 	*x = ChoiceInfo{}
-	mi := &file_schema_proto_msgTypes[35]
+	mi := &file_schema_proto_msgTypes[36]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2612,7 +2671,7 @@ func (x *ChoiceInfo) String() string {
 func (*ChoiceInfo) ProtoMessage() {}
 
 func (x *ChoiceInfo) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_proto_msgTypes[35]
+	mi := &file_schema_proto_msgTypes[36]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2625,7 +2684,7 @@ func (x *ChoiceInfo) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChoiceInfo.ProtoReflect.Descriptor instead.
 func (*ChoiceInfo) Descriptor() ([]byte, []int) {
-	return file_schema_proto_rawDescGZIP(), []int{35}
+	return file_schema_proto_rawDescGZIP(), []int{36}
 }
 
 func (x *ChoiceInfo) GetChoice() map[string]*ChoiceInfoChoice {
@@ -2644,7 +2703,7 @@ type ChoiceInfoChoice struct {
 
 func (x *ChoiceInfoChoice) Reset() {
 	*x = ChoiceInfoChoice{}
-	mi := &file_schema_proto_msgTypes[36]
+	mi := &file_schema_proto_msgTypes[37]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2656,7 +2715,7 @@ func (x *ChoiceInfoChoice) String() string {
 func (*ChoiceInfoChoice) ProtoMessage() {}
 
 func (x *ChoiceInfoChoice) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_proto_msgTypes[36]
+	mi := &file_schema_proto_msgTypes[37]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2669,7 +2728,7 @@ func (x *ChoiceInfoChoice) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChoiceInfoChoice.ProtoReflect.Descriptor instead.
 func (*ChoiceInfoChoice) Descriptor() ([]byte, []int) {
-	return file_schema_proto_rawDescGZIP(), []int{36}
+	return file_schema_proto_rawDescGZIP(), []int{37}
 }
 
 func (x *ChoiceInfoChoice) GetCase() map[string]*ChoiceCase {
@@ -2688,7 +2747,7 @@ type ChoiceCase struct {
 
 func (x *ChoiceCase) Reset() {
 	*x = ChoiceCase{}
-	mi := &file_schema_proto_msgTypes[37]
+	mi := &file_schema_proto_msgTypes[38]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -2700,7 +2759,7 @@ func (x *ChoiceCase) String() string {
 func (*ChoiceCase) ProtoMessage() {}
 
 func (x *ChoiceCase) ProtoReflect() protoreflect.Message {
-	mi := &file_schema_proto_msgTypes[37]
+	mi := &file_schema_proto_msgTypes[38]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -2713,7 +2772,7 @@ func (x *ChoiceCase) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use ChoiceCase.ProtoReflect.Descriptor instead.
 func (*ChoiceCase) Descriptor() ([]byte, []int) {
-	return file_schema_proto_rawDescGZIP(), []int{37}
+	return file_schema_proto_rawDescGZIP(), []int{38}
 }
 
 func (x *ChoiceCase) GetElements() []string {
@@ -2810,7 +2869,7 @@ const file_schema_proto_rawDesc = "" +
 	"\n" +
 	"\x06SHA512\x10\x03\"\x16\n" +
 	"\x14UploadSchemaFinalize\"\x16\n" +
-	"\x14UploadSchemaResponse\"\x91\x06\n" +
+	"\x14UploadSchemaResponse\"\xda\x06\n" +
 	"\x0fContainerSchema\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x14\n" +
@@ -2834,9 +2893,12 @@ const file_schema_proto_rawDesc = "" +
 	"\bis_state\x18\x15 \x01(\bR\aisState\x12&\n" +
 	"\x0fis_user_ordered\x18\x16 \x01(\bR\risUserOrdered\x12\x1d\n" +
 	"\n" +
-	"if_feature\x18\x17 \x03(\tR\tifFeature\x123\n" +
+	"if_feature\x18\x17 \x03(\tR\tifFeature\x12G\n" +
+	"\x12unique_constraints\x18\x18 \x03(\v2\x18.schema.UniqueConstraintR\x11uniqueConstraints\x123\n" +
 	"\vchoice_info\x18\x1e \x01(\v2\x12.schema.ChoiceInfoR\n" +
-	"choiceInfo\"?\n" +
+	"choiceInfo\".\n" +
+	"\x10UniqueConstraint\x12\x1a\n" +
+	"\belements\x18\x01 \x03(\tR\belements\"?\n" +
 	"\x0eMandatoryChild\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x19\n" +
 	"\bis_state\x18\x02 \x01(\bR\aisState\"\x97\x04\n" +
@@ -2981,7 +3043,7 @@ func file_schema_proto_rawDescGZIP() []byte {
 }
 
 var file_schema_proto_enumTypes = make([]protoimpl.EnumInfo, 4)
-var file_schema_proto_msgTypes = make([]protoimpl.MessageInfo, 43)
+var file_schema_proto_msgTypes = make([]protoimpl.MessageInfo, 44)
 var file_schema_proto_goTypes = []any{
 	(SchemaStatus)(0),                // 0: schema.SchemaStatus
 	(DataType)(0),                    // 1: schema.DataType
@@ -3011,37 +3073,38 @@ var file_schema_proto_goTypes = []any{
 	(*UploadSchemaFinalize)(nil),     // 25: schema.UploadSchemaFinalize
 	(*UploadSchemaResponse)(nil),     // 26: schema.UploadSchemaResponse
 	(*ContainerSchema)(nil),          // 27: schema.ContainerSchema
-	(*MandatoryChild)(nil),           // 28: schema.MandatoryChild
-	(*LeafListSchema)(nil),           // 29: schema.LeafListSchema
-	(*LeafSchema)(nil),               // 30: schema.LeafSchema
-	(*SchemaLeafType)(nil),           // 31: schema.SchemaLeafType
-	(*MustStatement)(nil),            // 32: schema.MustStatement
-	(*PathElem)(nil),                 // 33: schema.PathElem
-	(*Path)(nil),                     // 34: schema.Path
-	(*SchemaPattern)(nil),            // 35: schema.SchemaPattern
-	(*SchemaMinMaxType)(nil),         // 36: schema.SchemaMinMaxType
-	(*Number)(nil),                   // 37: schema.Number
-	(*Bit)(nil),                      // 38: schema.Bit
-	(*ChoiceInfo)(nil),               // 39: schema.ChoiceInfo
-	(*ChoiceInfoChoice)(nil),         // 40: schema.ChoiceInfoChoice
-	(*ChoiceCase)(nil),               // 41: schema.ChoiceCase
-	nil,                              // 42: schema.SchemaLeafType.IdentityPrefixesMapEntry
-	nil,                              // 43: schema.SchemaLeafType.ModulePrefixMapEntry
-	nil,                              // 44: schema.PathElem.KeyEntry
-	nil,                              // 45: schema.ChoiceInfo.ChoiceEntry
-	nil,                              // 46: schema.ChoiceInfoChoice.CaseEntry
+	(*UniqueConstraint)(nil),         // 28: schema.UniqueConstraint
+	(*MandatoryChild)(nil),           // 29: schema.MandatoryChild
+	(*LeafListSchema)(nil),           // 30: schema.LeafListSchema
+	(*LeafSchema)(nil),               // 31: schema.LeafSchema
+	(*SchemaLeafType)(nil),           // 32: schema.SchemaLeafType
+	(*MustStatement)(nil),            // 33: schema.MustStatement
+	(*PathElem)(nil),                 // 34: schema.PathElem
+	(*Path)(nil),                     // 35: schema.Path
+	(*SchemaPattern)(nil),            // 36: schema.SchemaPattern
+	(*SchemaMinMaxType)(nil),         // 37: schema.SchemaMinMaxType
+	(*Number)(nil),                   // 38: schema.Number
+	(*Bit)(nil),                      // 39: schema.Bit
+	(*ChoiceInfo)(nil),               // 40: schema.ChoiceInfo
+	(*ChoiceInfoChoice)(nil),         // 41: schema.ChoiceInfoChoice
+	(*ChoiceCase)(nil),               // 42: schema.ChoiceCase
+	nil,                              // 43: schema.SchemaLeafType.IdentityPrefixesMapEntry
+	nil,                              // 44: schema.SchemaLeafType.ModulePrefixMapEntry
+	nil,                              // 45: schema.PathElem.KeyEntry
+	nil,                              // 46: schema.ChoiceInfo.ChoiceEntry
+	nil,                              // 47: schema.ChoiceInfoChoice.CaseEntry
 }
 var file_schema_proto_depIdxs = []int32{
 	0,  // 0: schema.Schema.status:type_name -> schema.SchemaStatus
 	4,  // 1: schema.GetSchemaDetailsRequest.schema:type_name -> schema.Schema
 	4,  // 2: schema.GetSchemaDetailsResponse.schema:type_name -> schema.Schema
 	4,  // 3: schema.ListSchemaResponse.schema:type_name -> schema.Schema
-	34, // 4: schema.GetSchemaRequest.path:type_name -> schema.Path
+	35, // 4: schema.GetSchemaRequest.path:type_name -> schema.Path
 	4,  // 5: schema.GetSchemaRequest.schema:type_name -> schema.Schema
 	11, // 6: schema.GetSchemaResponse.schema:type_name -> schema.SchemaElem
 	27, // 7: schema.SchemaElem.container:type_name -> schema.ContainerSchema
-	30, // 8: schema.SchemaElem.field:type_name -> schema.LeafSchema
-	29, // 9: schema.SchemaElem.leaflist:type_name -> schema.LeafListSchema
+	31, // 8: schema.SchemaElem.field:type_name -> schema.LeafSchema
+	30, // 9: schema.SchemaElem.leaflist:type_name -> schema.LeafListSchema
 	4,  // 10: schema.CreateSchemaRequest.schema:type_name -> schema.Schema
 	4,  // 11: schema.CreateSchemaResponse.schema:type_name -> schema.Schema
 	4,  // 12: schema.ReloadSchemaRequest.schema:type_name -> schema.Schema
@@ -3052,63 +3115,64 @@ var file_schema_proto_depIdxs = []int32{
 	2,  // 17: schema.UploadSchemaFile.file_type:type_name -> schema.UploadSchemaFile.FileType
 	24, // 18: schema.UploadSchemaFile.hash:type_name -> schema.Hash
 	4,  // 19: schema.ToPathRequest.schema:type_name -> schema.Schema
-	34, // 20: schema.ToPathResponse.path:type_name -> schema.Path
-	34, // 21: schema.ExpandPathRequest.path:type_name -> schema.Path
+	35, // 20: schema.ToPathResponse.path:type_name -> schema.Path
+	35, // 21: schema.ExpandPathRequest.path:type_name -> schema.Path
 	4,  // 22: schema.ExpandPathRequest.schema:type_name -> schema.Schema
 	1,  // 23: schema.ExpandPathRequest.data_type:type_name -> schema.DataType
-	34, // 24: schema.ExpandPathResponse.path:type_name -> schema.Path
+	35, // 24: schema.ExpandPathResponse.path:type_name -> schema.Path
 	3,  // 25: schema.Hash.method:type_name -> schema.Hash.HashMethod
-	30, // 26: schema.ContainerSchema.keys:type_name -> schema.LeafSchema
-	30, // 27: schema.ContainerSchema.fields:type_name -> schema.LeafSchema
-	29, // 28: schema.ContainerSchema.leaflists:type_name -> schema.LeafListSchema
-	28, // 29: schema.ContainerSchema.mandatory_children:type_name -> schema.MandatoryChild
-	32, // 30: schema.ContainerSchema.must_statements:type_name -> schema.MustStatement
-	39, // 31: schema.ContainerSchema.choice_info:type_name -> schema.ChoiceInfo
-	31, // 32: schema.LeafListSchema.type:type_name -> schema.SchemaLeafType
-	32, // 33: schema.LeafListSchema.must_statements:type_name -> schema.MustStatement
-	31, // 34: schema.LeafSchema.type:type_name -> schema.SchemaLeafType
-	32, // 35: schema.LeafSchema.must_statements:type_name -> schema.MustStatement
-	36, // 36: schema.SchemaLeafType.range:type_name -> schema.SchemaMinMaxType
-	36, // 37: schema.SchemaLeafType.length:type_name -> schema.SchemaMinMaxType
-	35, // 38: schema.SchemaLeafType.patterns:type_name -> schema.SchemaPattern
-	31, // 39: schema.SchemaLeafType.union_types:type_name -> schema.SchemaLeafType
-	42, // 40: schema.SchemaLeafType.identity_prefixes_map:type_name -> schema.SchemaLeafType.IdentityPrefixesMapEntry
-	43, // 41: schema.SchemaLeafType.module_prefix_map:type_name -> schema.SchemaLeafType.ModulePrefixMapEntry
-	31, // 42: schema.SchemaLeafType.leafref_target_type:type_name -> schema.SchemaLeafType
-	38, // 43: schema.SchemaLeafType.bits:type_name -> schema.Bit
-	44, // 44: schema.PathElem.key:type_name -> schema.PathElem.KeyEntry
-	33, // 45: schema.Path.elem:type_name -> schema.PathElem
-	37, // 46: schema.SchemaMinMaxType.min:type_name -> schema.Number
-	37, // 47: schema.SchemaMinMaxType.max:type_name -> schema.Number
-	45, // 48: schema.ChoiceInfo.choice:type_name -> schema.ChoiceInfo.ChoiceEntry
-	46, // 49: schema.ChoiceInfoChoice.case:type_name -> schema.ChoiceInfoChoice.CaseEntry
-	40, // 50: schema.ChoiceInfo.ChoiceEntry.value:type_name -> schema.ChoiceInfoChoice
-	41, // 51: schema.ChoiceInfoChoice.CaseEntry.value:type_name -> schema.ChoiceCase
-	5,  // 52: schema.SchemaServer.GetSchemaDetails:input_type -> schema.GetSchemaDetailsRequest
-	7,  // 53: schema.SchemaServer.ListSchema:input_type -> schema.ListSchemaRequest
-	9,  // 54: schema.SchemaServer.GetSchema:input_type -> schema.GetSchemaRequest
-	12, // 55: schema.SchemaServer.CreateSchema:input_type -> schema.CreateSchemaRequest
-	14, // 56: schema.SchemaServer.ReloadSchema:input_type -> schema.ReloadSchemaRequest
-	16, // 57: schema.SchemaServer.DeleteSchema:input_type -> schema.DeleteSchemaRequest
-	18, // 58: schema.SchemaServer.UploadSchema:input_type -> schema.UploadSchemaRequest
-	20, // 59: schema.SchemaServer.ToPath:input_type -> schema.ToPathRequest
-	22, // 60: schema.SchemaServer.ExpandPath:input_type -> schema.ExpandPathRequest
-	9,  // 61: schema.SchemaServer.GetSchemaElements:input_type -> schema.GetSchemaRequest
-	6,  // 62: schema.SchemaServer.GetSchemaDetails:output_type -> schema.GetSchemaDetailsResponse
-	8,  // 63: schema.SchemaServer.ListSchema:output_type -> schema.ListSchemaResponse
-	10, // 64: schema.SchemaServer.GetSchema:output_type -> schema.GetSchemaResponse
-	13, // 65: schema.SchemaServer.CreateSchema:output_type -> schema.CreateSchemaResponse
-	15, // 66: schema.SchemaServer.ReloadSchema:output_type -> schema.ReloadSchemaResponse
-	17, // 67: schema.SchemaServer.DeleteSchema:output_type -> schema.DeleteSchemaResponse
-	26, // 68: schema.SchemaServer.UploadSchema:output_type -> schema.UploadSchemaResponse
-	21, // 69: schema.SchemaServer.ToPath:output_type -> schema.ToPathResponse
-	23, // 70: schema.SchemaServer.ExpandPath:output_type -> schema.ExpandPathResponse
-	10, // 71: schema.SchemaServer.GetSchemaElements:output_type -> schema.GetSchemaResponse
-	62, // [62:72] is the sub-list for method output_type
-	52, // [52:62] is the sub-list for method input_type
-	52, // [52:52] is the sub-list for extension type_name
-	52, // [52:52] is the sub-list for extension extendee
-	0,  // [0:52] is the sub-list for field type_name
+	31, // 26: schema.ContainerSchema.keys:type_name -> schema.LeafSchema
+	31, // 27: schema.ContainerSchema.fields:type_name -> schema.LeafSchema
+	30, // 28: schema.ContainerSchema.leaflists:type_name -> schema.LeafListSchema
+	29, // 29: schema.ContainerSchema.mandatory_children:type_name -> schema.MandatoryChild
+	33, // 30: schema.ContainerSchema.must_statements:type_name -> schema.MustStatement
+	28, // 31: schema.ContainerSchema.unique_constraints:type_name -> schema.UniqueConstraint
+	40, // 32: schema.ContainerSchema.choice_info:type_name -> schema.ChoiceInfo
+	32, // 33: schema.LeafListSchema.type:type_name -> schema.SchemaLeafType
+	33, // 34: schema.LeafListSchema.must_statements:type_name -> schema.MustStatement
+	32, // 35: schema.LeafSchema.type:type_name -> schema.SchemaLeafType
+	33, // 36: schema.LeafSchema.must_statements:type_name -> schema.MustStatement
+	37, // 37: schema.SchemaLeafType.range:type_name -> schema.SchemaMinMaxType
+	37, // 38: schema.SchemaLeafType.length:type_name -> schema.SchemaMinMaxType
+	36, // 39: schema.SchemaLeafType.patterns:type_name -> schema.SchemaPattern
+	32, // 40: schema.SchemaLeafType.union_types:type_name -> schema.SchemaLeafType
+	43, // 41: schema.SchemaLeafType.identity_prefixes_map:type_name -> schema.SchemaLeafType.IdentityPrefixesMapEntry
+	44, // 42: schema.SchemaLeafType.module_prefix_map:type_name -> schema.SchemaLeafType.ModulePrefixMapEntry
+	32, // 43: schema.SchemaLeafType.leafref_target_type:type_name -> schema.SchemaLeafType
+	39, // 44: schema.SchemaLeafType.bits:type_name -> schema.Bit
+	45, // 45: schema.PathElem.key:type_name -> schema.PathElem.KeyEntry
+	34, // 46: schema.Path.elem:type_name -> schema.PathElem
+	38, // 47: schema.SchemaMinMaxType.min:type_name -> schema.Number
+	38, // 48: schema.SchemaMinMaxType.max:type_name -> schema.Number
+	46, // 49: schema.ChoiceInfo.choice:type_name -> schema.ChoiceInfo.ChoiceEntry
+	47, // 50: schema.ChoiceInfoChoice.case:type_name -> schema.ChoiceInfoChoice.CaseEntry
+	41, // 51: schema.ChoiceInfo.ChoiceEntry.value:type_name -> schema.ChoiceInfoChoice
+	42, // 52: schema.ChoiceInfoChoice.CaseEntry.value:type_name -> schema.ChoiceCase
+	5,  // 53: schema.SchemaServer.GetSchemaDetails:input_type -> schema.GetSchemaDetailsRequest
+	7,  // 54: schema.SchemaServer.ListSchema:input_type -> schema.ListSchemaRequest
+	9,  // 55: schema.SchemaServer.GetSchema:input_type -> schema.GetSchemaRequest
+	12, // 56: schema.SchemaServer.CreateSchema:input_type -> schema.CreateSchemaRequest
+	14, // 57: schema.SchemaServer.ReloadSchema:input_type -> schema.ReloadSchemaRequest
+	16, // 58: schema.SchemaServer.DeleteSchema:input_type -> schema.DeleteSchemaRequest
+	18, // 59: schema.SchemaServer.UploadSchema:input_type -> schema.UploadSchemaRequest
+	20, // 60: schema.SchemaServer.ToPath:input_type -> schema.ToPathRequest
+	22, // 61: schema.SchemaServer.ExpandPath:input_type -> schema.ExpandPathRequest
+	9,  // 62: schema.SchemaServer.GetSchemaElements:input_type -> schema.GetSchemaRequest
+	6,  // 63: schema.SchemaServer.GetSchemaDetails:output_type -> schema.GetSchemaDetailsResponse
+	8,  // 64: schema.SchemaServer.ListSchema:output_type -> schema.ListSchemaResponse
+	10, // 65: schema.SchemaServer.GetSchema:output_type -> schema.GetSchemaResponse
+	13, // 66: schema.SchemaServer.CreateSchema:output_type -> schema.CreateSchemaResponse
+	15, // 67: schema.SchemaServer.ReloadSchema:output_type -> schema.ReloadSchemaResponse
+	17, // 68: schema.SchemaServer.DeleteSchema:output_type -> schema.DeleteSchemaResponse
+	26, // 69: schema.SchemaServer.UploadSchema:output_type -> schema.UploadSchemaResponse
+	21, // 70: schema.SchemaServer.ToPath:output_type -> schema.ToPathResponse
+	23, // 71: schema.SchemaServer.ExpandPath:output_type -> schema.ExpandPathResponse
+	10, // 72: schema.SchemaServer.GetSchemaElements:output_type -> schema.GetSchemaResponse
+	63, // [63:73] is the sub-list for method output_type
+	53, // [53:63] is the sub-list for method input_type
+	53, // [53:53] is the sub-list for extension type_name
+	53, // [53:53] is the sub-list for extension extendee
+	0,  // [0:53] is the sub-list for field type_name
 }
 
 func init() { file_schema_proto_init() }
@@ -3132,7 +3196,7 @@ func file_schema_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_schema_proto_rawDesc), len(file_schema_proto_rawDesc)),
 			NumEnums:      4,
-			NumMessages:   43,
+			NumMessages:   44,
 			NumExtensions: 0,
 			NumServices:   1,
 		},
