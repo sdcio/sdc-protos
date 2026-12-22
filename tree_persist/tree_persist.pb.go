@@ -46,8 +46,12 @@ type Intent struct {
 	ExplicitDeletes []*sdcpb.Path `protobuf:"bytes,5,rep,name=explicit_deletes,json=explicitDeletes,proto3" json:"explicit_deletes,omitempty"`
 	NonRevertive    bool          `protobuf:"varint,6,opt,name=non_revertive,json=nonRevertive,proto3" json:"non_revertive,omitempty"`
 	Orphan          bool          `protobuf:"varint,7,opt,name=orphan,proto3" json:"orphan,omitempty"`
-	unknownFields   protoimpl.UnknownFields
-	sizeCache       protoimpl.SizeCache
+	// key-pruned schema paths whose values must be redacted in northbound
+	// responses. Absence (existing intents without this field) is treated as
+	// non-sensitive — no migration required.
+	SensitivePaths []*sdcpb.Path `protobuf:"bytes,8,rep,name=sensitive_paths,json=sensitivePaths,proto3" json:"sensitive_paths,omitempty"`
+	unknownFields  protoimpl.UnknownFields
+	sizeCache      protoimpl.SizeCache
 }
 
 func (x *Intent) Reset() {
@@ -122,6 +126,13 @@ func (x *Intent) GetOrphan() bool {
 	return false
 }
 
+func (x *Intent) GetSensitivePaths() []*sdcpb.Path {
+	if x != nil {
+		return x.SensitivePaths
+	}
+	return nil
+}
+
 type TreeElement struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Name          string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -186,7 +197,7 @@ var File_tree_persist_proto protoreflect.FileDescriptor
 
 const file_tree_persist_proto_rawDesc = "" +
 	"\n" +
-	"\x12tree_persist.proto\x12\x12tree_persist.proto\x1a\fschema.proto\"\xf0\x01\n" +
+	"\x12tree_persist.proto\x12\x12tree_persist.proto\x1a\fschema.proto\"\xa7\x02\n" +
 	"\x06Intent\x12\x1f\n" +
 	"\vintent_name\x18\x01 \x01(\tR\n" +
 	"intentName\x123\n" +
@@ -194,7 +205,8 @@ const file_tree_persist_proto_rawDesc = "" +
 	"\bpriority\x18\x03 \x01(\x05R\bpriority\x127\n" +
 	"\x10explicit_deletes\x18\x05 \x03(\v2\f.schema.PathR\x0fexplicitDeletes\x12#\n" +
 	"\rnon_revertive\x18\x06 \x01(\bR\fnonRevertive\x12\x16\n" +
-	"\x06orphan\x18\a \x01(\bR\x06orphan\"}\n" +
+	"\x06orphan\x18\a \x01(\bR\x06orphan\x125\n" +
+	"\x0fsensitive_paths\x18\b \x03(\v2\f.schema.PathR\x0esensitivePaths\"}\n" +
 	"\vTreeElement\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x127\n" +
 	"\x06childs\x18\x04 \x03(\v2\x1f.tree_persist.proto.TreeElementR\x06childs\x12!\n" +
@@ -221,12 +233,13 @@ var file_tree_persist_proto_goTypes = []any{
 var file_tree_persist_proto_depIdxs = []int32{
 	1, // 0: tree_persist.proto.Intent.root:type_name -> tree_persist.proto.TreeElement
 	2, // 1: tree_persist.proto.Intent.explicit_deletes:type_name -> schema.Path
-	1, // 2: tree_persist.proto.TreeElement.childs:type_name -> tree_persist.proto.TreeElement
-	3, // [3:3] is the sub-list for method output_type
-	3, // [3:3] is the sub-list for method input_type
-	3, // [3:3] is the sub-list for extension type_name
-	3, // [3:3] is the sub-list for extension extendee
-	0, // [0:3] is the sub-list for field type_name
+	2, // 2: tree_persist.proto.Intent.sensitive_paths:type_name -> schema.Path
+	1, // 3: tree_persist.proto.TreeElement.childs:type_name -> tree_persist.proto.TreeElement
+	4, // [4:4] is the sub-list for method output_type
+	4, // [4:4] is the sub-list for method input_type
+	4, // [4:4] is the sub-list for extension type_name
+	4, // [4:4] is the sub-list for extension extendee
+	0, // [0:4] is the sub-list for field type_name
 }
 
 func init() { file_tree_persist_proto_init() }

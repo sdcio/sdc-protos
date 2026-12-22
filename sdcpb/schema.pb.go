@@ -1751,6 +1751,7 @@ type LeafListSchema struct {
 	IsState        bool                   `protobuf:"varint,21,opt,name=is_state,json=isState,proto3" json:"is_state,omitempty"`
 	IsUserOrdered  bool                   `protobuf:"varint,22,opt,name=is_user_ordered,json=isUserOrdered,proto3" json:"is_user_ordered,omitempty"`
 	IfFeature      []string               `protobuf:"bytes,23,rep,name=if_feature,json=ifFeature,proto3" json:"if_feature,omitempty"`
+	Sensitive      bool                   `protobuf:"varint,24,opt,name=sensitive,proto3" json:"sensitive,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -1897,6 +1898,13 @@ func (x *LeafListSchema) GetIfFeature() []string {
 	return nil
 }
 
+func (x *LeafListSchema) GetSensitive() bool {
+	if x != nil {
+		return x.Sensitive
+	}
+	return false
+}
+
 type LeafSchema struct {
 	state          protoimpl.MessageState `protogen:"open.v1"`
 	Name           string                 `protobuf:"bytes,1,opt,name=name,proto3" json:"name,omitempty"`
@@ -1912,6 +1920,7 @@ type LeafSchema struct {
 	MustStatements []*MustStatement       `protobuf:"bytes,11,rep,name=must_statements,json=mustStatements,proto3" json:"must_statements,omitempty"`
 	Default        string                 `protobuf:"bytes,12,opt,name=default,proto3" json:"default,omitempty"`
 	IsState        bool                   `protobuf:"varint,21,opt,name=is_state,json=isState,proto3" json:"is_state,omitempty"`
+	Sensitive      bool                   `protobuf:"varint,22,opt,name=sensitive,proto3" json:"sensitive,omitempty"`
 	IfFeature      []string               `protobuf:"bytes,23,rep,name=if_feature,json=ifFeature,proto3" json:"if_feature,omitempty"`
 	Reference      []string               `protobuf:"bytes,25,rep,name=reference,proto3" json:"reference,omitempty"`
 	unknownFields  protoimpl.UnknownFields
@@ -2035,6 +2044,13 @@ func (x *LeafSchema) GetDefault() string {
 func (x *LeafSchema) GetIsState() bool {
 	if x != nil {
 		return x.IsState
+	}
+	return false
+}
+
+func (x *LeafSchema) GetSensitive() bool {
+	if x != nil {
+		return x.Sensitive
 	}
 	return false
 }
@@ -2839,7 +2855,7 @@ const file_schema_proto_rawDesc = "" +
 	"choiceInfo\"?\n" +
 	"\x0eMandatoryChild\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12\x19\n" +
-	"\bis_state\x18\x02 \x01(\bR\aisState\"\x97\x04\n" +
+	"\bis_state\x18\x02 \x01(\bR\aisState\"\xb5\x04\n" +
 	"\x0eLeafListSchema\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
 	"\vdescription\x18\x02 \x01(\tR\vdescription\x12\x14\n" +
@@ -2858,7 +2874,8 @@ const file_schema_proto_rawDesc = "" +
 	"\bis_state\x18\x15 \x01(\bR\aisState\x12&\n" +
 	"\x0fis_user_ordered\x18\x16 \x01(\bR\risUserOrdered\x12\x1d\n" +
 	"\n" +
-	"if_feature\x18\x17 \x03(\tR\tifFeature\"\xe4\x03\n" +
+	"if_feature\x18\x17 \x03(\tR\tifFeature\x12\x1c\n" +
+	"\tsensitive\x18\x18 \x01(\bR\tsensitive\"\x82\x04\n" +
 	"\n" +
 	"LeafSchema\x12\x12\n" +
 	"\x04name\x18\x01 \x01(\tR\x04name\x12 \n" +
@@ -2875,7 +2892,8 @@ const file_schema_proto_rawDesc = "" +
 	"moduleName\x12>\n" +
 	"\x0fmust_statements\x18\v \x03(\v2\x15.schema.MustStatementR\x0emustStatements\x12\x18\n" +
 	"\adefault\x18\f \x01(\tR\adefault\x12\x19\n" +
-	"\bis_state\x18\x15 \x01(\bR\aisState\x12\x1d\n" +
+	"\bis_state\x18\x15 \x01(\bR\aisState\x12\x1c\n" +
+	"\tsensitive\x18\x16 \x01(\bR\tsensitive\x12\x1d\n" +
 	"\n" +
 	"if_feature\x18\x17 \x03(\tR\tifFeature\x12\x1c\n" +
 	"\treference\x18\x19 \x03(\tR\treference\"\xbe\x06\n" +
