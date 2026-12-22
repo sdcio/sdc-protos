@@ -3,7 +3,7 @@ module github.com/sdcio/sdc-protos
 go 1.26.0
 
 require (
-	github.com/sdcio/logger v0.0.3
+	github.com/sdcio/logger v0.0.4
 	golang.org/x/sys v0.51.0
 	google.golang.org/grpc v1.86.0
 	google.golang.org/protobuf v1.36.12
