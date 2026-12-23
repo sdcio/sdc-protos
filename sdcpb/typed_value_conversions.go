@@ -363,6 +363,15 @@ func ConvertString(value string, lst *SchemaLeafType) (*TypedValue, error) {
 		// TODO check about '^'
 
 		escaped := xmlRegexConvert(sp.Pattern)
+		if sp.Inverted {
+			// An inverted pattern must be compared with the whole value (RFC 7950,
+			// section 9.4.5). If it matches only a part, "[0:]+1?" refuses nearly
+			// every IPv6 address.
+			// The other patterns stay without anchors on purpose. Anchors would
+			// refuse more values here, and one such value from a device stops its
+			// synchronisation. The validation in data-server reports them.
+			escaped = `\A(?:` + escaped + `)\z`
+		}
 		re, err := regexp.Compile(escaped)
 		if err != nil {
 			//TODO: Do we want to stop here?
